@@ -1374,11 +1374,16 @@ function renderQaTurns(turns, q) {
 }
 
 async function loadQaHistory(q) {
+  if (!hasBackendApi) return;
   try {
-    const r = await fetch(`/api/qa/${encodeURIComponent(q.id)}?t=${Date.now()}`);
+    const r = await fetch(`./api/qa/${encodeURIComponent(q.id)}?t=${Date.now()}`);
     if (!r.ok) return;
     const data = await r.json();
-    renderQaTurns(data.turns || [], q);
+    const turns = data.turns || [];
+    renderQaTurns(turns, q);
+    if (turns.some(t => t.status === "pending")) {
+      startQaPoll(q);
+    }
   } catch (e) {}
 }
 
@@ -1388,8 +1393,9 @@ async function sendQaAsk() {
   if (!q || !inp) return;
   const text = inp.value.trim();
   if (!text) return;
+  if (!hasBackendApi) { alert("当前为纯静态模式，需本地运行 server.py 才能向 Agent 实时提问。"); return; }
   inp.value = "";
-  await fetch("/api/ask", {
+  await fetch("./api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -1399,6 +1405,24 @@ async function sendQaAsk() {
     })
   });
   await loadQaHistory(q);
+  startQaPoll(q);
+}
+
+function startQaPoll(q) {
+  if (qaPollTimer) clearInterval(qaPollTimer);
+  qaPollTimer = setInterval(async () => {
+    try {
+      const r = await fetch(`./api/qa/${encodeURIComponent(q.id)}?t=${Date.now()}`);
+      if (!r.ok) return;
+      const data = await r.json();
+      const turns = data.turns || [];
+      renderQaTurns(turns, q);
+      if (!turns.some(t => t.status === "pending")) {
+        clearInterval(qaPollTimer);
+        qaPollTimer = null;
+      }
+    } catch (e) {}
+  }, 2000);
 }
 
 // ==============================================================================
