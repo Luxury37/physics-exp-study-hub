@@ -920,14 +920,14 @@ raw_questions = [
         "answer": (
             f"### 标准分步解析（中间保留 5–6 位，已由 Python 验算）\n\n"
             f"先对应 $y=a+bx$：$x\\leftrightarrow t,\\; y\\leftrightarrow R_t,\\; a\\leftrightarrow R_0,\\; b\\leftrightarrow k$。\n\n"
-            f"(1) $\\bar{{t}} = \\dfrac{{1}}{{10}}(0.0 + 5.0 + \\cdots + 45.0) = {ex2_mt:.2f}\\;{}^\\circ\\text{{C}}$\n\n"
+            f"(1) $\\bar{{t}} = \\dfrac{{1}}{{10}}(0.0 + 5.0 + \\cdots + 45.0) = {ex2_mt:.2f}\\;{{}}^\\circ\\text{{C}}$\n\n"
             f"(2) $\\overline{{R_t}} = \\dfrac{{1}}{{10}}(10.20 + 10.35 + \\cdots + 11.53) = {ex2_mR:.4f}\\;\\Omega$\n\n"
-            f"(3) $\\overline{{tR_t}} = \\dfrac{{1}}{{10}}(0.0\\times 10.20 + \\cdots + 45.0\\times 11.53) = {ex2_mtR:.4f}\\;\\Omega\\cdot{}^\\circ\\text{{C}}$\n\n"
-            f"(4) $\\overline{{t^2}} = \\dfrac{{1}}{{10}}(0.0^2 + 5.0^2 + \\cdots + 45.0^2) = {ex2_mt2:.2f}\\;( {}^\\circ\\text{{C}})^2$\n\n"
+            f"(3) $\\overline{{tR_t}} = \\dfrac{{1}}{{10}}(0.0\\times 10.20 + \\cdots + 45.0\\times 11.53) = {ex2_mtR:.4f}\\;\\Omega\\cdot{{}}^\\circ\\text{{C}}$\n\n"
+            f"(4) $\\overline{{t^2}} = \\dfrac{{1}}{{10}}(0.0^2 + 5.0^2 + \\cdots + 45.0^2) = {ex2_mt2:.2f}\\;( {{}}^\\circ\\text{{C}})^2$\n\n"
             f"(5) $R_0 = \\dfrac{{\\bar{{t}}\\,\\overline{{tR_t}} - \\overline{{R_t}}\\,\\overline{{t^2}}}}{{\\bar{{t}}^2 - \\overline{{t^2}}}} = \\dfrac{{{ex2_mt:.2f}\\times {ex2_mtR:.4f} - {ex2_mR:.4f}\\times {ex2_mt2:.2f}}}{{{ex2_mt:.2f}^2 - {ex2_mt2:.2f}}} = {ex2_R0:.5f}\\;\\Omega \\approx 10.21\\;\\Omega$（与 $R_t$ 小数点后 2 位对齐）\n\n"
-            f"(6) $k = \\dfrac{{\\overline{{R_t}} - R_0}}{{\\bar{{t}}}} = \\dfrac{{{ex2_mR:.4f} - {ex2_R0:.5f}}}{{{ex2_mt:.2f}}} = {ex2_k:.6f}\\;\\Omega/{}^\\circ\\text{{C}} \\approx {ex2_k:.4f}\\;\\Omega/{}^\\circ\\text{{C}}$（首尾 $\\frac{{11.53-10.20}}{{45.0-0.0}} = \\frac{{1.33}}{{45.0}}$ 为 3 位有效数字！）\n\n"
+            f"(6) $k = \\dfrac{{\\overline{{R_t}} - R_0}}{{\\bar{{t}}}} = \\dfrac{{{ex2_mR:.4f} - {ex2_R0:.5f}}}{{{ex2_mt:.2f}}} = {ex2_k:.6f}\\;\\Omega/{{}}^\\circ\\text{{C}} \\approx {ex2_k:.4f}\\;\\Omega/{{}}^\\circ\\text{{C}}$（首尾 $\\frac{{11.53-10.20}}{{45.0-0.0}} = \\frac{{1.33}}{{45.0}}$ 为 3 位有效数字！）\n\n"
             f"(7) 函数表达式：$R_t = 10.21 + {ex2_k:.4f}\\,t\\;(\\Omega)$\n\n"
-            f"(8) 作图核对：图名“金属电阻 $R_t$ 与温度 $t$ 的关系图”；横轴 $t\\;( {}^\\circ\\text{{C}})$（范围 $0\\sim 50$）；纵轴 $R_t\\;(\\Omega)$（范围 $10.0\\sim 12.0$，原点不必为 $(0,0)$）；描点用 `×`；用直尺画光滑拟合直线使点均匀分布在两侧。"
+            f"(8) 作图核对：图名“金属电阻 $R_t$ 与温度 $t$ 的关系图”；横轴 $t\\;( {{}}^\\circ\\text{{C}})$（范围 $0\\sim 50$）；纵轴 $R_t\\;(\\Omega)$（范围 $10.0\\sim 12.0$，原点不必为 $(0,0)$）；描点用 `×`；用直尺画光滑拟合直线使点均匀分布在两侧。"
         ),
         "note_file": "03-最小二乘法与作图规范红线.md", "note_section": "3.1 最小二乘法（线性回归"
     },
