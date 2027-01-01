@@ -532,6 +532,74 @@
   }
   .calc-kv .k { font-size: 11.5px; color: var(--text-muted); }
   .calc-kv .v { font-size: 15px; font-weight: 700; color: var(--v-cyan); margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+
+  /* Obsidian-style Live Preview Block Editor */
+  .lp-block {
+    position: relative;
+    border-radius: 6px;
+    padding: 3px 8px;
+    margin: 2px -8px;
+    border-left: 2.5px solid transparent;
+    transition: background 0.14s, border-color 0.14s;
+    cursor: text;
+  }
+  .lp-block:hover {
+    background: rgba(var(--v-blue-rgb), 0.06);
+    border-left-color: rgba(var(--v-blue-rgb), 0.45);
+  }
+  .lp-block > *:first-child { margin-top: 2px; }
+  .lp-block > *:last-child { margin-bottom: 2px; }
+  .lp-block.editing {
+    background: rgba(22, 31, 36, 0.85);
+    border-left-color: var(--v-cyan);
+    padding: 6px 8px;
+  }
+  .lp-inline-editor {
+    width: 100%;
+    min-height: 44px;
+    background: transparent;
+    color: #e8edf3;
+    border: none;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    font-family: "JetBrains Mono", "Cascadia Code", "Microsoft YaHei", monospace;
+    font-size: 13.2px;
+    line-height: 1.65;
+  }
+  .lp-inline-hint {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .lp-add-btn {
+    margin-top: 14px;
+    width: 100%;
+    padding: 8px;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .lp-add-btn:hover {
+    border-color: var(--v-cyan);
+    color: var(--v-cyan);
+    background: rgba(var(--v-cyan-rgb), 0.08);
+  }
+  .note-toast {
+    font-size: 11.5px;
+    color: var(--v-green);
+    font-weight: 600;
+    white-space: nowrap;
+  }
 </style>
 </head>
 <body>
@@ -593,7 +661,8 @@
   <div class="right-pane" id="rightPane">
     <div class="note-toolbar">
       <select id="noteSelect" onchange="loadNote(this.value)"></select>
-      <button class="btn" id="btnEditNote" style="padding:5px 10px;font-size:12px;" onclick="toggleNoteEdit()">✏️ 编辑</button>
+      <span class="note-toast" id="noteLiveStatus" title="单击笔记任意段落即可像 Obsidian 一样原地实时编辑并自动保存"></span>
+      <button class="btn" id="btnEditNote" style="padding:5px 10px;font-size:12px;" onclick="toggleNoteEdit()" title="切换整篇源码编辑">📝 源码</button>
       <button class="btn btn-green" id="btnSaveNote" style="padding:5px 10px;font-size:12px;display:none;" onclick="saveNoteEdit()">💾 保存</button>
       <button class="btn" id="btnCancelNote" style="padding:5px 10px;font-size:12px;display:none;" onclick="cancelNoteEdit()">取消</button>
       <button class="btn" id="btnRefreshNote" style="padding:5px 10px;font-size:12px;" onclick="loadNote(currentNoteFile, null, true)">🔄</button>
@@ -864,8 +933,184 @@ async function loadNote(file, targetHeading = null, force = false) {
     content = await res.text();
   }
   currentNoteRaw = content;
-  body.innerHTML = renderMdWithMath(currentNoteRaw);
-  renderMath(body);
+  renderLivePreviewNote(targetHeading);
+}
+
+let noteBlocks = [];
+let activeBlockIdx = -1;
+
+function splitMarkdownBlocks(md) {
+  const lines = (md || "").replace(/\r\n/g, "\n").split("\n");
+  const blocks = [];
+  let buf = [];
+  let inFence = false;
+  let inMath = false;
+
+  const flush = () => {
+    const joined = buf.join("\n").trim();
+    if (joined) blocks.push(joined);
+    buf = [];
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("```")) inFence = !inFence;
+    if (trimmed === "$$") inMath = !inMath;
+
+    if (!inFence && !inMath && trimmed === "") {
+      flush();
+    } else {
+      buf.push(line);
+    }
+  }
+  flush();
+  return blocks;
+}
+
+function showLiveStatus(text, duration = 2200) {
+  const el = document.getElementById("noteLiveStatus");
+  if (!el) return;
+  el.textContent = text;
+  if (duration > 0) {
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => { el.textContent = ""; }, duration);
+  }
+}
+
+async function persistNoteBlocks() {
+  currentNoteRaw = noteBlocks.filter(b => b.trim() !== "").join("\n\n") + "\n";
+  if (!hasBackendApi) {
+    showLiveStatus("⚠️ 静态模式仅预览", 2500);
+    return;
+  }
+  showLiveStatus("⏳ 保存中...", 0);
+  try {
+    const res = await fetch("./api/note", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ file: currentNoteFile, content: currentNoteRaw })
+    });
+    showLiveStatus(res.ok ? "✅ 已自动保存" : "❌ 保存失败", 2200);
+  } catch (e) {
+    showLiveStatus("❌ 保存失败", 2200);
+  }
+}
+
+function renderSingleBlock(blockEl, idx) {
+  blockEl.classList.remove("editing");
+  blockEl.innerHTML = renderMdWithMath(noteBlocks[idx] || "");
+  renderMath(blockEl);
+}
+
+function openBlockEditor(blockEl, idx) {
+  if (activeBlockIdx === idx) return;
+  if (activeBlockIdx >= 0) commitActiveBlock();
+  activeBlockIdx = idx;
+  blockEl.classList.add("editing");
+
+  const ta = document.createElement("textarea");
+  ta.className = "lp-inline-editor";
+  ta.value = noteBlocks[idx] || "";
+  const autoResize = () => {
+    ta.style.height = "auto";
+    ta.style.height = Math.max(44, ta.scrollHeight + 4) + "px";
+  };
+
+  const hint = document.createElement("div");
+  hint.className = "lp-inline-hint";
+  hint.innerHTML = `<span>Obsidian 实时编辑：点击外部或按 <code>Ctrl+Enter</code> 渲染并保存 · <code>Esc</code> 取消</span>`;
+
+  blockEl.innerHTML = "";
+  blockEl.appendChild(ta);
+  blockEl.appendChild(hint);
+  autoResize();
+  ta.focus();
+  ta.addEventListener("input", autoResize);
+
+  ta.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "Enter" || e.key.toLowerCase() === "s")) {
+      e.preventDefault();
+      commitActiveBlock();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      activeBlockIdx = -1;
+      renderSingleBlock(blockEl, idx);
+    }
+  });
+  ta.addEventListener("blur", () => {
+    setTimeout(() => {
+      if (activeBlockIdx === idx) commitActiveBlock();
+    }, 80);
+  });
+}
+
+async function commitActiveBlock() {
+  if (activeBlockIdx < 0) return;
+  const idx = activeBlockIdx;
+  const body = document.getElementById("noteBody");
+  const blockEl = body.querySelector(`.lp-block[data-bidx="${idx}"]`);
+  if (!blockEl) { activeBlockIdx = -1; return; }
+  const ta = blockEl.querySelector("textarea.lp-inline-editor");
+  const newVal = ta ? ta.value.trim() : (noteBlocks[idx] || "");
+  const changed = newVal !== (noteBlocks[idx] || "");
+  activeBlockIdx = -1;
+
+  if (!newVal) {
+    noteBlocks.splice(idx, 1);
+    renderLivePreviewNote(null, true);
+    if (changed) await persistNoteBlocks();
+    return;
+  }
+
+  // If user inserted blank lines to create multiple blocks, re-split smoothly
+  const parts = splitMarkdownBlocks(newVal);
+  if (parts.length > 1) {
+    noteBlocks.splice(idx, 1, ...parts);
+    renderLivePreviewNote(null, true);
+  } else {
+    noteBlocks[idx] = newVal;
+    renderSingleBlock(blockEl, idx);
+  }
+  if (changed) await persistNoteBlocks();
+}
+
+function addNewNoteBlock() {
+  if (activeBlockIdx >= 0) commitActiveBlock();
+  noteBlocks.push("- ");
+  const newIdx = noteBlocks.length - 1;
+  renderLivePreviewNote(null, true);
+  const blockEl = document.querySelector(`#noteBody .lp-block[data-bidx="${newIdx}"]`);
+  if (blockEl) {
+    blockEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    openBlockEditor(blockEl, newIdx);
+  }
+}
+
+function renderLivePreviewNote(targetHeading = null, keepBlocks = false) {
+  const body = document.getElementById("noteBody");
+  activeBlockIdx = -1;
+  if (!keepBlocks) noteBlocks = splitMarkdownBlocks(currentNoteRaw);
+  body.innerHTML = "";
+
+  noteBlocks.forEach((blk, idx) => {
+    const div = document.createElement("div");
+    div.className = "lp-block";
+    div.dataset.bidx = String(idx);
+    div.title = "点击此块直接像 Obsidian 一样原地编辑（失焦自动保存）";
+    renderSingleBlock(div, idx);
+    div.addEventListener("click", e => {
+      if (e.target.closest("a") || div.classList.contains("editing")) return;
+      openBlockEditor(div, idx);
+    });
+    body.appendChild(div);
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.className = "lp-add-btn";
+  addBtn.textContent = "＋ 在笔记末尾新增一段（支持 Markdown 与 $LaTeX$ 公式）";
+  addBtn.onclick = addNewNoteBlock;
+  body.appendChild(addBtn);
+
   if (targetHeading) scrollToHeading(targetHeading);
 }
 
@@ -918,7 +1163,7 @@ async function saveNoteEdit() {
   const newContent = document.getElementById("noteEditor").value;
   const msg = document.getElementById("noteSaveMsg");
   msg.textContent = "⏳ 正在保存...";
-  const res = await fetch("/api/note", {
+  const res = await fetch("./api/note", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ file: currentNoteFile, content: newContent })
@@ -927,9 +1172,7 @@ async function saveNoteEdit() {
     currentNoteRaw = newContent;
     msg.textContent = "✅ 已保存";
     cancelNoteEdit();
-    const body = document.getElementById("noteBody");
-    body.innerHTML = renderMdWithMath(currentNoteRaw);
-    renderMath(body);
+    renderLivePreviewNote();
   } else {
     msg.textContent = "❌ 保存失败";
   }
