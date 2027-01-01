@@ -1100,20 +1100,60 @@ raw_questions = [
     },
 ]
 
-# Assign stable IDs and module indices
+# Merge exact duplicate questions between Exercise Class and 23-24 Exam
+# Maps duplicate (source, number) -> canonical (source, number)
+DUPLICATE_TO_CANONICAL = {
+    ("23-24期末A卷", "一、2"): ("习题课母题", "一、2"),
+    ("23-24期末A卷", "一、8"): ("习题课母题", "一、16"),
+    ("23-24期末A卷", "二、9"): ("习题课母题", "二、10"),
+    ("23-24期末A卷", "一、3"): ("习题课母题", "一、13"),
+    ("23-24期末A卷", "一、4"): ("习题课母题", "一、14"),
+    ("23-24期末A卷", "一、9"): ("习题课母题", "一、17"),
+    ("23-24期末A卷", "二、5"): ("习题课母题", "二、1"),
+    ("23-24期末A卷", "二、8"): ("习题课母题", "二、13"),
+    ("23-24期末A卷", "二、10"): ("习题课母题", "二、11"),
+    ("23-24期末A卷", "二、6"): ("习题课母题", "二、12"),
+    ("23-24期末A卷", "三、3 (5分)"): ("习题课母题", "三、3 (5分)"),
+}
+
+# Pre-index canonical entries for source/number merging
+merged_meta = {}
+for dup_key, canon_key in DUPLICATE_TO_CANONICAL.items():
+    merged_meta.setdefault(canon_key, []).append(dup_key)
+
+# Assign stable IDs and module indices after deduplication
 mod_counters = {}
 final_questions = []
 for q in raw_questions:
+    key = (q["source"], q["number"])
+    if key in DUPLICATE_TO_CANONICAL:
+        continue
     m = q["module"]
     mod_counters[m] = mod_counters.get(m, 0) + 1
     idx = mod_counters[m]
+
+    sources = [q["source"]]
+    numbers = [q["number"]]
+    source_label = q["source"]
+    number_label = q["number"]
+    if key in merged_meta:
+        for ds, dn in merged_meta[key]:
+            if ds not in sources:
+                sources.append(ds)
+            numbers.append(dn)
+        source_label = " · ".join(sources)
+        short_tags = [f"{s.replace('期末A卷','').replace('母题','')}{n}" for s, n in [key] + merged_meta[key]]
+        number_label = " / ".join(short_tags)
+
     item = {
         "id": f"{m}_{idx}",
         "module": m,
         "q_idx": idx,
         "qtype": q["qtype"],
-        "source": q["source"],
-        "number": q["number"],
+        "source": source_label,
+        "sources": sources,
+        "number": number_label,
+        "raw_numbers": numbers,
         "text": q["text"],
         "options": q["options"],
         "q_figs": q.get("q_figs", []),
@@ -1129,6 +1169,6 @@ os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
 with open(OUT_PATH, "w", encoding="utf-8") as f:
     json.dump(final_questions, f, ensure_ascii=False, indent=2)
 
-print(f"\nWrote {len(final_questions)} questions to {OUT_PATH}")
+print(f"\nWrote {len(final_questions)} deduplicated questions to {OUT_PATH} (merged {len(DUPLICATE_TO_CANONICAL)} duplicates)")
 for m, c in mod_counters.items():
     print(f"  - {m}: {c}")

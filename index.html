@@ -555,7 +555,7 @@
   <div class="left-pane">
     <div class="filter-bar" id="filterBar" style="display:none;">
       <select id="fModule" onchange="applyFilters()">
-        <option value="ALL">全部模块 (91)</option>
+        <option value="ALL">全部模块 (80)</option>
         <option value="测量与误差">测量与误差</option>
         <option value="有效数字与读数">有效数字与读数</option>
         <option value="不确定度合成与传递">不确定度合成与传递</option>
@@ -622,6 +622,14 @@ const MOD_COLORS = {
   "作图法与实验简述": "#8daa8d"
 };
 
+function hasSource(q, s) {
+  return (q.sources || [q.source]).includes(s);
+}
+function hasNum(q, list) {
+  const nums = q.raw_numbers || [q.number];
+  return nums.some(n => list.includes(n));
+}
+
 const ONE_DAY_PLAN = [
   {
     phase: "Phase 1 · 08:30–10:15 (1h 45m)",
@@ -630,8 +638,8 @@ const ONE_DAY_PLAN = [
     noteFile: "01-测量误差与有效数字速查.md",
     noteSection: "1.1 测量与误差核心概念",
     groups: [
-      { label: "💡 概念与误差母题（习题课）", filter: q => q.source === "习题课母题" && q.module === "测量与误差" },
-      { label: "📏 仪器误差与读数母题", filter: q => q.source === "习题课母题" && q.module === "有效数字与读数" && ["一、6","一、17","二、1","二、5","二、9","二、13","二、14","二、15"].includes(q.number) }
+      { label: "💡 概念与误差母题（习题课）", filter: q => hasSource(q, "习题课母题") && q.module === "测量与误差" },
+      { label: "📏 仪器误差与读数母题", filter: q => hasSource(q, "习题课母题") && q.module === "有效数字与读数" && hasNum(q, ["一、6","一、17","二、1","二、5","二、9","二、13","二、14","二、15"]) }
     ]
   },
   {
@@ -641,7 +649,7 @@ const ONE_DAY_PLAN = [
     noteFile: "01-测量误差与有效数字速查.md",
     noteSection: "1.3 有效数字定义、读数与运算规则",
     groups: [
-      { label: "🔢 有效数字计算与改错母题", filter: q => q.source === "习题课母题" && q.module === "有效数字与读数" && !["一、6","一、17","二、1","二、5","二、9","二、13","二、14","二、15"].includes(q.number) }
+      { label: "🔢 有效数字计算与改错母题", filter: q => hasSource(q, "习题课母题") && q.module === "有效数字与读数" && !hasNum(q, ["一、6","一、17","二、1","二、5","二、9","二、13","二、14","二、15"]) }
     ]
   },
   {
@@ -651,7 +659,7 @@ const ONE_DAY_PLAN = [
     noteFile: "02-不确定度框架与传递公式.md",
     noteSection: "2.1 老师黑板核心总框架",
     groups: [
-      { label: "📐 不确定度合成与传递母题", filter: q => q.source === "习题课母题" && q.module === "不确定度合成与传递" },
+      { label: "📐 不确定度合成与传递母题", filter: q => hasSource(q, "习题课母题") && q.module === "不确定度合成与传递" },
       { label: "🔥 压轴大题演练（正方体 V=L³ / 铅球密度 ρ）", filter: q => q.module === "不确定度综合大题" }
     ]
   },
@@ -662,30 +670,30 @@ const ONE_DAY_PLAN = [
     noteFile: "03-最小二乘法与作图规范红线.md",
     noteSection: "3.1 最小二乘法（线性回归",
     groups: [
-      { label: "📈 最小二乘法母题（含完整大题）", filter: q => q.source === "习题课母题" && q.module === "最小二乘法与回归" },
-      { label: "✏️ 作图法与实验简述母题", filter: q => q.source === "习题课母题" && q.module === "作图法与实验简述" }
+      { label: "📈 最小二乘法母题（含完整大题）", filter: q => hasSource(q, "习题课母题") && q.module === "最小二乘法与回归" },
+      { label: "✏️ 作图法与实验简述母题", filter: q => hasSource(q, "习题课母题") && q.module === "作图法与实验简述" }
     ]
   },
   {
     phase: "Phase 5 · 19:00–20:30 (1h 30m)",
-    title: "全真模拟 1：电子科技大学 2023–2024 期末 A 卷（22 题）",
+    title: "全真模拟 1：电子科技大学 2023–2024 期末 A 卷（含已合并母题）",
     desc: "严格计时 75 分钟独立完成，按阅卷减分制核对每一步公式、代入、有效数字与单位。",
     noteFile: "大学物理实验理论一天速通复习计划.md",
     noteSection: "老师考前叮嘱",
     groups: [
-      { label: "📝 23-24 填空 & 单选（19 题）", filter: q => q.source === "23-24期末A卷" && (q.qtype === "填空题" || q.qtype === "选择题") },
-      { label: "🔥 23-24 综合大题（密度 + 最小二乘作图 + 简述）", filter: q => q.source === "23-24期末A卷" && (q.qtype === "计算题" || q.qtype === "简答题") }
+      { label: "📝 23-24 填空 & 单选", filter: q => hasSource(q, "23-24期末A卷") && (q.qtype === "填空题" || q.qtype === "选择题") },
+      { label: "🔥 23-24 综合大题（密度 + 最小二乘作图 + 简述）", filter: q => hasSource(q, "23-24期末A卷") && (q.qtype === "计算题" || q.qtype === "简答题") }
     ]
   },
   {
     phase: "Phase 6 · 20:45–22:15 (1h 30m)",
-    title: "全真模拟 2：电子科技大学 2024–2025 期末 A 卷（24 题）",
+    title: "全真模拟 2：电子科技大学 2024–2025 期末 A 卷（23 题）",
     desc: "重点攻克塑料米尺 B 类不确定度（含估读 0.2mm）、钢卷尺误差、对比法判系统误差、温差电偶 8 分作图与最小二乘计算。",
     noteFile: "04-大物实验错题与批阅笔记.md",
     noteSection: "高频易错清单",
     groups: [
-      { label: "📝 24-25 填空 & 单选（19 题）", filter: q => q.source === "24-25期末A卷" && (q.qtype === "填空题" || q.qtype === "选择题") },
-      { label: "🔥 24-25 综合大题（作图 + 最小二乘 + 立方体 + 简述）", filter: q => q.source === "24-25期末A卷" && (q.qtype === "计算题" || q.qtype === "简答题") }
+      { label: "📝 24-25 填空 & 单选", filter: q => hasSource(q, "24-25期末A卷") && (q.qtype === "填空题" || q.qtype === "选择题") },
+      { label: "🔥 24-25 综合大题（作图 + 最小二乘 + 立方体 + 简述）", filter: q => hasSource(q, "24-25期末A卷") && (q.qtype === "计算题" || q.qtype === "简答题") }
     ]
   }
 ];
@@ -1008,7 +1016,7 @@ function applyFilters() {
 
   filteredQuestions = allQuestions.filter(q => {
     if (mod !== "ALL" && q.module !== mod) return false;
-    if (src !== "ALL" && q.source !== src) return false;
+    if (src !== "ALL" && !hasSource(q, src)) return false;
     if (typ !== "ALL" && q.qtype !== typ) return false;
     if (st === "todo" && progress.done[q.id]) return false;
     if (st === "done" && !progress.done[q.id]) return false;
