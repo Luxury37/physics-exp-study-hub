@@ -1081,7 +1081,8 @@ function addNewNoteBlock() {
   renderLivePreviewNote(null, true);
   const blockEl = document.querySelector(`#noteBody .lp-block[data-bidx="${newIdx}"]`);
   if (blockEl) {
-    blockEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    const body = document.getElementById("noteBody");
+    body.scrollTo({ top: body.scrollHeight, behavior: "smooth" });
     openBlockEditor(blockEl, newIdx);
   }
 }
@@ -1125,7 +1126,9 @@ function scrollToHeading(targetText) {
     if (numM) hit = headings.find(h => h.textContent.includes(numM[0]));
   }
   if (hit) {
-    hit.scrollIntoView({ behavior: "smooth", block: "start" });
+    const targetTop = hit.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 12;
+    body.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    window.scrollTo(0, 0);
     hit.classList.remove("highlight-flash");
     void hit.offsetWidth;
     hit.classList.add("highlight-flash");
@@ -1280,6 +1283,7 @@ function renderPracticeView() {
   selectedOpts = new Set();
   pendingImageDataUrl = "";
   const el = document.getElementById("mainScroll");
+  el.scrollTop = 0;
   document.getElementById("qCounter").textContent = `${filteredQuestions.length ? currentIdx + 1 : 0} / ${filteredQuestions.length} 题`;
 
   if (!filteredQuestions.length) {
