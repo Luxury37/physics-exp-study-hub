@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>大学物理实验理论 · 1天速通交互复习系统</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
+<style>
+  :root {
+    /* Vertin — Obsidian Moody Steel-Blue Dark Theme */
+    --v-red-rgb:    196, 135, 135;
+    --v-orange-rgb: 196, 158, 125;
+    --v-yellow-rgb: 196, 188, 138;
+    --v-green-rgb:  141, 170, 141;
+    --v-cyan-rgb:   125, 168, 168;
+    --v-blue-rgb:   122, 152, 184;
+    --v-purple-rgb: 157, 140, 196;
+    --v-pink-rgb:   196, 140, 175;
+
+    --v-red:    rgb(var(--v-red-rgb));
+    --v-orange: rgb(var(--v-orange-rgb));
+    --v-yellow: rgb(var(--v-yellow-rgb));
+    --v-green:  rgb(var(--v-green-rgb));
+    --v-cyan:   rgb(var(--v-cyan-rgb));
+    --v-blue:   rgb(var(--v-blue-rgb));
+    --v-purple: rgb(var(--v-purple-rgb));
+    --v-pink:   rgb(var(--v-pink-rgb));
+
+    --bg-base:      rgb(22, 31, 36);
+    --bg-primary:   rgb(29, 38, 43);
+    --bg-secondary: rgb(24, 33, 38);
+    --bg-tertiary:  rgb(34, 44, 50);
+    --border:       rgb(46, 57, 66);
+
+    --text:       #c8d2e0;
+    --text-muted: #7d8fa2;
+    --text-faint: #4a5968;
+    --accent:     hsl(211, 30%, 58%);
+    --accent-hov: hsl(211, 30%, 66%);
+  }
+  * { box-sizing: border-box; }
+  ::selection { background: rgba(var(--v-blue-rgb), 0.25); }
+  body {
+    margin: 0;
+    font-family: "Inter", "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg-primary);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(46, 57, 66, 0.7); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(46, 57, 66, 0.95); }
+
+  /* Topbar */
+  .topbar {
+    min-height: 54px;
+    background: var(--bg-secondary);
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 8px 16px;
+    gap: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    z-index: 20;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    color: var(--v-cyan);
+    cursor: pointer;
+  }
+  .nav-tabs { display: flex; gap: 6px; }
+  .nav-tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { background: rgba(46, 57, 66, 0.45); color: var(--text); }
+  .nav-tab.active {
+    background: rgba(var(--v-blue-rgb), 0.18);
+    border-color: rgba(var(--v-blue-rgb), 0.45);
+    color: #e8edf3;
+  }
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stat-pill {
+    font-size: 12px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 999px;
+    color: var(--v-cyan);
+    white-space: nowrap;
+  }
+  .btn-toggle-notes {
+    background: var(--bg-tertiary);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .btn-toggle-notes.active {
+    background: rgba(var(--v-cyan-rgb), 0.2);
+    border-color: rgba(var(--v-cyan-rgb), 0.55);
+    color: var(--v-cyan);
+  }
+
+  /* Main Split Workspace */
+  .workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+  .left-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--bg-primary);
+  }
+  .right-pane {
+    width: 44%;
+    min-width: 360px;
+    max-width: 740px;
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: width 0.2s;
+  }
+  .right-pane.hidden { display: none; }
+
+  /* Filter bar */
+  .filter-bar {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .filter-bar select, .filter-bar input {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--bg-tertiary);
+    color: var(--text);
+  }
+  .filter-bar select:focus, .filter-bar input:focus { outline: none; border-color: var(--v-blue); }
+  .filter-bar input { width: 165px; }
+  .filter-bar input::placeholder { color: var(--text-faint); }
+  .q-counter { margin-left: auto; font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+
+  .scroll-content { flex: 1; overflow-y: auto; padding: 18px 20px 60px 20px; }
+
+  /* Alert Banner */
+  .redline-banner {
+    background: rgba(var(--v-orange-rgb), 0.11);
+    border: 1px solid rgba(var(--v-orange-rgb), 0.42);
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .redline-banner strong { color: var(--v-orange); }
+
+  /* Phase / Day Cards */
+  .day-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .day-title { font-size: 15px; font-weight: 700; color: var(--v-blue); }
+  .day-sub { font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px; }
+  .day-note-btn {
+    background: rgba(var(--v-blue-rgb), 0.14);
+    color: var(--v-blue);
+    border: 1px solid rgba(var(--v-blue-rgb), 0.35);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .day-note-btn:hover { background: rgba(var(--v-blue-rgb), 0.25); color: #e8edf3; }
+  .day-section-label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin: 10px 0 6px 0; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .q-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-tertiary);
+    color: var(--text);
+    transition: all 0.12s;
+  }
+  .q-chip:hover { border-color: var(--v-blue); background: rgba(var(--v-blue-rgb), 0.2); color: #e8edf3; }
+  .q-chip.done-ok { background: rgba(var(--v-green-rgb), 0.18); border-color: rgba(var(--v-green-rgb), 0.55); color: var(--v-green); }
+  .q-chip.done-err { background: rgba(var(--v-red-rgb), 0.18); border-color: rgba(var(--v-red-rgb), 0.55); color: var(--v-red); }
+  .q-chip.done-graded { background: rgba(var(--v-purple-rgb), 0.2); border-color: rgba(var(--v-purple-rgb), 0.55); color: var(--v-purple); }
+  .q-chip.concept { background: rgba(var(--v-yellow-rgb), 0.15); border-color: rgba(var(--v-yellow-rgb), 0.45); color: var(--v-yellow); }
+
+  /* Buttons */
+  .practice-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-tertiary);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .btn:hover { background: rgba(46, 57, 66, 0.75); border-color: rgba(var(--v-blue-rgb), 0.5); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: rgba(var(--v-blue-rgb), 0.24); border-color: var(--v-blue); color: #e8edf3; }
+  .btn-primary:hover { background: rgba(var(--v-blue-rgb), 0.38); }
+  .btn-agent { background: rgba(var(--v-purple-rgb), 0.24); border-color: var(--v-purple); color: #ede9fe; }
+  .btn-agent:hover { background: rgba(var(--v-purple-rgb), 0.38); }
+  .btn-green { background: rgba(var(--v-green-rgb), 0.22); border-color: var(--v-green); color: var(--v-green); }
+  .btn-red { background: rgba(var(--v-red-rgb), 0.22); border-color: var(--v-red); color: var(--v-red); }
+
+  /* Question Card */
+  .q-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  }
+  .q-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .mod-pill { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #161f24; }
+  .meta-tag {
+    font-size: 12px;
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+  .q-stem { font-size: 14.5px; line-height: 1.78; color: var(--text); margin-bottom: 14px; }
+  .q-stem table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .q-stem th, .q-stem td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+  .q-stem th { background: var(--bg-tertiary); color: var(--v-blue); }
+
+  /* Options */
+  .options-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px 0; }
+  .opt-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--bg-primary);
+    color: var(--text);
+    transition: all 0.12s;
+    font-size: 14px;
+    line-height: 1.58;
+  }
+  .opt-item:hover { border-color: var(--v-blue); background: var(--bg-tertiary); }
+  .opt-item.selected { border-color: var(--v-blue); background: rgba(var(--v-blue-rgb), 0.18); color: #e8edf3; }
+  .opt-item.correct { border-color: var(--v-green); background: rgba(var(--v-green-rgb), 0.18); color: #e2f0e2; }
+  .opt-item.wrong { border-color: var(--v-red); background: rgba(var(--v-red-rgb), 0.18); color: #f5dede; }
+  .opt-label {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12.5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .opt-item.selected .opt-label { background: var(--v-blue); color: #161f24; }
+  .opt-item.correct .opt-label { background: var(--v-green); color: #161f24; }
+  .opt-item.wrong .opt-label { background: var(--v-red); color: #161f24; }
+
+  .blank-inputs { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .blank-row { display: flex; align-items: center; gap: 8px; }
+  .blank-row label { font-size: 13px; font-weight: 600; color: var(--text-muted); min-width: 58px; }
+  .blank-row input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    background: var(--bg-tertiary);
+    color: var(--text);
+  }
+  .blank-row input:focus { outline: none; border-color: var(--v-blue); }
+
+  .sub-box {
+    margin-top: 12px;
+    padding: 14px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .sub-box textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-family: inherit;
+    resize: vertical;
+    background: var(--bg-tertiary);
+    color: var(--text);
+  }
+  .sub-box textarea:focus { outline: none; border-color: var(--v-purple); }
+  .upload-zone {
+    margin-top: 10px;
+    border: 1.5px dashed var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    background: var(--bg-secondary);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .upload-zone:hover { border-color: var(--v-purple); background: rgba(var(--v-purple-rgb), 0.12); color: var(--text); }
+  .upload-preview img { max-width: 100%; max-height: 220px; border-radius: 6px; border: 1px solid var(--border); background: #eef2f6; margin-top: 8px; }
+
+  .result-box {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-primary);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.72;
+  }
+  .result-box.ok { background: rgba(var(--v-green-rgb), 0.12); border-color: rgba(var(--v-green-rgb), 0.5); }
+  .result-box.err { background: rgba(var(--v-red-rgb), 0.12); border-color: rgba(var(--v-red-rgb), 0.5); }
+  .result-box.agent-pending { background: rgba(var(--v-yellow-rgb), 0.12); border-color: rgba(var(--v-yellow-rgb), 0.5); }
+  .result-box.agent-graded { background: rgba(var(--v-purple-rgb), 0.13); border-color: rgba(var(--v-purple-rgb), 0.5); }
+  .result-box h3 { color: var(--v-cyan); margin: 6px 0 10px 0; font-size: 15px; }
+
+  /* Right Sidebar Notes */
+  .note-toolbar {
+    padding: 10px 14px;
+    background: var(--bg-base);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .note-toolbar select {
+    flex: 1;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--bg-tertiary);
+    color: var(--text);
+  }
+  .note-editor-wrap { flex: 1; display: none; flex-direction: column; min-height: 0; padding: 12px 14px; gap: 8px; }
+  .note-editor-wrap.active { display: flex; }
+  .note-editor {
+    flex: 1;
+    width: 100%;
+    resize: none;
+    background: var(--bg-base);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: "JetBrains Mono", "Cascadia Code", "Microsoft YaHei", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .note-body { flex: 1; overflow-y: auto; padding: 16px 20px 60px 20px; font-size: 13.8px; line-height: 1.72; color: var(--text); }
+  .note-body h1 { font-size: 18.5px; color: var(--v-blue); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .note-body h2 { font-size: 15.8px; color: var(--v-cyan); margin-top: 22px; padding: 4px 8px; border-radius: 5px; }
+  .note-body h3 { font-size: 14.3px; color: var(--v-green); margin-top: 16px; }
+  .note-body strong { color: var(--v-orange); }
+  .note-body code {
+    font-family: "JetBrains Mono", "Cascadia Code", monospace;
+    background: rgba(22, 31, 36, 0.7);
+    color: var(--v-blue);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 12.5px;
+  }
+  .note-body img { max-width: 100%; border-radius: 6px; border: 1px solid var(--border); margin: 8px 0; background: #eef2f6; padding: 4px; }
+  .note-body table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.6px; }
+  .note-body th, .note-body td { border: 1px solid var(--border); padding: 6px 8px; }
+  .note-body th { background: var(--bg-tertiary); color: var(--v-blue); }
+  .note-body blockquote {
+    margin: 10px 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--v-blue);
+    background: rgba(46, 57, 66, 0.25);
+    color: var(--text-muted);
+    border-radius: 0 6px 6px 0;
+  }
+  .highlight-flash {
+    background: rgba(var(--v-yellow-rgb), 0.28) !important;
+    color: #f8fafc !important;
+    box-shadow: 0 0 0 2px rgba(var(--v-yellow-rgb), 0.7);
+    border-radius: 5px;
+  }
+  .note-locate-bar {
+    padding: 7px 14px;
+    font-size: 12.2px;
+    background: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border);
+    color: var(--v-cyan);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .note-locate-bar.active { display: flex; }
+
+  /* Pagination strip */
+  .q-list-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .q-dot {
+    min-width: 30px; height: 26px; padding: 0 6px; border-radius: 5px;
+    border: 1px solid var(--border); background: var(--bg-tertiary); color: var(--text-muted);
+    font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .q-dot.active { border-color: var(--v-blue); background: rgba(var(--v-blue-rgb), 0.3); color: #e8edf3; }
+  .q-dot.done-ok { background: rgba(var(--v-green-rgb), 0.2); border-color: rgba(var(--v-green-rgb), 0.6); color: var(--v-green); }
+  .q-dot.done-err { background: rgba(var(--v-red-rgb), 0.2); border-color: rgba(var(--v-red-rgb), 0.6); color: var(--v-red); }
+  .q-dot.done-graded { background: rgba(var(--v-purple-rgb), 0.22); border-color: rgba(var(--v-purple-rgb), 0.6); color: var(--v-purple); }
+
+  /* QA Panel */
+  .qa-panel {
+    margin-top: 14px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .qa-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .qa-title { font-size: 13.5px; font-weight: 700; color: var(--v-cyan); }
+  .qa-quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .qa-quick-btn {
+    background: var(--bg-tertiary); border: 1px solid var(--border); color: var(--text-muted);
+    padding: 3px 9px; border-radius: 999px; font-size: 11.8px; cursor: pointer;
+  }
+  .qa-quick-btn:hover { border-color: var(--v-cyan); color: var(--v-cyan); }
+  .qa-history { display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto; margin-bottom: 10px; }
+  .qa-msg-user { align-self: flex-end; max-width: 88%; background: rgba(var(--v-blue-rgb), 0.2); border: 1px solid rgba(var(--v-blue-rgb), 0.45); color: #e8edf3; padding: 8px 12px; border-radius: 10px 10px 2px 10px; font-size: 13.5px; }
+  .qa-msg-agent { align-self: flex-start; max-width: 96%; background: var(--bg-primary); border: 1px solid rgba(var(--v-purple-rgb), 0.45); padding: 10px 14px; border-radius: 10px 10px 10px 2px; font-size: 13.5px; line-height: 1.65; }
+  .qa-msg-agent.pending { border-color: rgba(var(--v-yellow-rgb), 0.5); background: rgba(var(--v-yellow-rgb), 0.1); color: var(--v-yellow); }
+  .qa-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .qa-input-row textarea {
+    flex: 1; min-height: 44px; max-height: 110px; padding: 9px 11px;
+    border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-tertiary); color: var(--text);
+    font-family: inherit; font-size: 13.5px; resize: vertical;
+  }
+
+  /* Calculator Lab */
+  .calc-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .calc-input {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--bg-tertiary); color: var(--text); font-family: "JetBrains Mono", monospace; font-size: 13px;
+  }
+  .calc-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .calc-out-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-top: 12px; }
+  .calc-kv {
+    background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  }
+  .calc-kv .k { font-size: 11.5px; color: var(--text-muted); }
+  .calc-kv .v { font-size: 15px; font-weight: 700; color: var(--v-cyan); margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand" onclick="switchTab('plan')" title="返回1天速通计划首页">🔬 大学物理实验理论 · 1天速通复习台</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="plan" onclick="switchTab('plan')">📅 1天速通计划</button>
+    <button class="nav-tab" data-tab="practice" onclick="switchTab('practice')">📝 真题与习题刷题</button>
+    <button class="nav-tab" data-tab="calc" onclick="switchTab('calc')">🧮 大题计算核验器</button>
+    <button class="nav-tab" data-tab="submissions" onclick="switchTab('submissions')">🤖 Agent批阅记录</button>
+  </div>
+  <div class="topbar-right">
+    <span class="stat-pill" id="statPill">加载中...</span>
+    <button class="btn-toggle-notes active" id="toggleNoteBtn" onclick="toggleSidebar()">📖 侧栏笔记</button>
+  </div>
+</div>
+
+<div class="workspace">
+  <!-- LEFT PANE -->
+  <div class="left-pane">
+    <div class="filter-bar" id="filterBar" style="display:none;">
+      <select id="fModule" onchange="applyFilters()">
+        <option value="ALL">全部模块 (91)</option>
+        <option value="测量与误差">测量与误差</option>
+        <option value="有效数字与读数">有效数字与读数</option>
+        <option value="不确定度合成与传递">不确定度合成与传递</option>
+        <option value="不确定度综合大题">不确定度综合大题</option>
+        <option value="最小二乘法与回归">最小二乘法与回归</option>
+        <option value="作图法与实验简述">作图法与实验简述</option>
+      </select>
+      <select id="fSource" onchange="applyFilters()">
+        <option value="ALL">全部来源</option>
+        <option value="习题课母题">习题课母题</option>
+        <option value="23-24期末A卷">23-24期末A卷</option>
+        <option value="24-25期末A卷">24-25期末A卷</option>
+      </select>
+      <select id="fType" onchange="applyFilters()">
+        <option value="ALL">全部题型</option>
+        <option value="填空题">填空题</option>
+        <option value="选择题">选择题</option>
+        <option value="计算题">计算题</option>
+        <option value="简答题">简答题</option>
+      </select>
+      <select id="fStatus" onchange="applyFilters()">
+        <option value="ALL">全部状态</option>
+        <option value="todo">未做</option>
+        <option value="wrong">错题本</option>
+        <option value="done">已做</option>
+      </select>
+      <input id="fSearch" type="text" placeholder="搜索关键词/题号..." oninput="applyFilters()" />
+      <span class="q-counter" id="qCounter">0 题</span>
+    </div>
+
+    <div class="scroll-content" id="mainScroll"></div>
+  </div>
+
+  <!-- RIGHT SIDEBAR: LIVE NOTES -->
+  <div class="right-pane" id="rightPane">
+    <div class="note-toolbar">
+      <select id="noteSelect" onchange="loadNote(this.value)"></select>
+      <button class="btn" id="btnEditNote" style="padding:5px 10px;font-size:12px;" onclick="toggleNoteEdit()">✏️ 编辑</button>
+      <button class="btn btn-green" id="btnSaveNote" style="padding:5px 10px;font-size:12px;display:none;" onclick="saveNoteEdit()">💾 保存</button>
+      <button class="btn" id="btnCancelNote" style="padding:5px 10px;font-size:12px;display:none;" onclick="cancelNoteEdit()">取消</button>
+      <button class="btn" id="btnRefreshNote" style="padding:5px 10px;font-size:12px;" onclick="loadNote(currentNoteFile, null, true)">🔄</button>
+    </div>
+    <div class="note-locate-bar" id="noteLocateBar">
+      <span id="noteLocateMsg"></span>
+    </div>
+    <div class="note-editor-wrap" id="noteEditorWrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-muted);">
+        <span>Markdown 在线编辑（支持 <code>Ctrl + S</code> 实时保存）</span>
+        <span style="color:var(--v-green);font-weight:600;" id="noteSaveMsg"></span>
+      </div>
+      <textarea class="note-editor" id="noteEditor"></textarea>
+    </div>
+    <div class="note-body" id="noteBody">正在加载笔记...</div>
+  </div>
+</div>
+
+<script>
+const MOD_COLORS = {
+  "测量与误差": "#7a98b8",
+  "有效数字与读数": "#7da8a8",
+  "不确定度合成与传递": "#9d8cc4",
+  "不确定度综合大题": "#c48787",
+  "最小二乘法与回归": "#c49e7d",
+  "作图法与实验简述": "#8daa8d"
+};
+
+const ONE_DAY_PLAN = [
+  {
+    phase: "Phase 1 · 08:30–10:15 (1h 45m)",
+    title: "测量基础概念 + 误差分析 + 常见仪器误差速查表",
+    desc: "背熟测量四要素、误差四来源、精密度/正确度/准确度、修正值与零差、正态分布三特性，重点拿下【常见仪器误差与估读误差表】。",
+    noteFile: "01-测量误差与有效数字速查.md",
+    noteSection: "1.1 测量与误差核心概念",
+    groups: [
+      { label: "💡 概念与误差母题（习题课）", filter: q => q.source === "习题课母题" && q.module === "测量与误差" },
+      { label: "📏 仪器误差与读数母题", filter: q => q.source === "习题课母题" && q.module === "有效数字与读数" && ["一、6","一、17","二、1","二、5","二、9","二、13","二、14","二、15"].includes(q.number) }
+    ]
+  },
+  {
+    phase: "Phase 2 · 10:30–12:00 (1h 30m)",
+    title: "有效数字运算规则 + 测量结果规范表达改错",
+    desc: "吃透加减/乘除/开方/对数/常数运算（特别防 9.0121-9.011 丢位陷阱！）和结果表达式 5 大禁区。",
+    noteFile: "01-测量误差与有效数字速查.md",
+    noteSection: "1.3 有效数字定义、读数与运算规则",
+    groups: [
+      { label: "🔢 有效数字计算与改错母题", filter: q => q.source === "习题课母题" && q.module === "有效数字与读数" && !["一、6","一、17","二、1","二、5","二、9","二、13","二、14","二、15"].includes(q.number) }
+    ]
+  },
+  {
+    phase: "Phase 3 · 13:30–15:30 (2h 00m)",
+    title: "不确定度总框架 + 传递公式 + 20 分压轴计算大题",
+    desc: "默写老师绿底框图与常用传递公式表；用计算器亲手演练 7–8 步完整答题模板（写全公式、数据代入、结果与单位），可用顶栏「🧮 大题计算核验器」秒核每一步！",
+    noteFile: "02-不确定度框架与传递公式.md",
+    noteSection: "2.1 老师黑板核心总框架",
+    groups: [
+      { label: "📐 不确定度合成与传递母题", filter: q => q.source === "习题课母题" && q.module === "不确定度合成与传递" },
+      { label: "🔥 压轴大题演练（正方体 V=L³ / 铅球密度 ρ）", filter: q => q.module === "不确定度综合大题" }
+    ]
+  },
+  {
+    phase: "Phase 4 · 15:45–17:30 (1h 45m)",
+    title: "最小二乘法 + 逐差法 + 作图 6 要素 + 实验简述",
+    desc: "核心规则：最小二乘中间 4 项保留 5–6 位以上；a 与 y 末位对齐、b 与首尾 Δy/Δx 位数一致；作图用 × 不用 .，写全图名/物理量/单位/标度！",
+    noteFile: "03-最小二乘法与作图规范红线.md",
+    noteSection: "3.1 最小二乘法（线性回归",
+    groups: [
+      { label: "📈 最小二乘法母题（含完整大题）", filter: q => q.source === "习题课母题" && q.module === "最小二乘法与回归" },
+      { label: "✏️ 作图法与实验简述母题", filter: q => q.source === "习题课母题" && q.module === "作图法与实验简述" }
+    ]
+  },
+  {
+    phase: "Phase 5 · 19:00–20:30 (1h 30m)",
+    title: "全真模拟 1：电子科技大学 2023–2024 期末 A 卷（22 题）",
+    desc: "严格计时 75 分钟独立完成，按阅卷减分制核对每一步公式、代入、有效数字与单位。",
+    noteFile: "大学物理实验理论一天速通复习计划.md",
+    noteSection: "老师考前叮嘱",
+    groups: [
+      { label: "📝 23-24 填空 & 单选（19 题）", filter: q => q.source === "23-24期末A卷" && (q.qtype === "填空题" || q.qtype === "选择题") },
+      { label: "🔥 23-24 综合大题（密度 + 最小二乘作图 + 简述）", filter: q => q.source === "23-24期末A卷" && (q.qtype === "计算题" || q.qtype === "简答题") }
+    ]
+  },
+  {
+    phase: "Phase 6 · 20:45–22:15 (1h 30m)",
+    title: "全真模拟 2：电子科技大学 2024–2025 期末 A 卷（24 题）",
+    desc: "重点攻克塑料米尺 B 类不确定度（含估读 0.2mm）、钢卷尺误差、对比法判系统误差、温差电偶 8 分作图与最小二乘计算。",
+    noteFile: "04-大物实验错题与批阅笔记.md",
+    noteSection: "高频易错清单",
+    groups: [
+      { label: "📝 24-25 填空 & 单选（19 题）", filter: q => q.source === "24-25期末A卷" && (q.qtype === "填空题" || q.qtype === "选择题") },
+      { label: "🔥 24-25 综合大题（作图 + 最小二乘 + 立方体 + 简述）", filter: q => q.source === "24-25期末A卷" && (q.qtype === "计算题" || q.qtype === "简答题") }
+    ]
+  }
+];
+
+let allQuestions = [];
+let qById = {};
+let filteredQuestions = [];
+let currentIdx = 0;
+let currentTab = "plan";
+let progress = { done: {}, wrong: [] };
+let currentNoteFile = "大学物理实验理论一天速通复习计划.md";
+let currentNoteRaw = "";
+let isEditingNote = false;
+let selectedOpts = new Set();
+let pendingImageDataUrl = "";
+let activePollTimer = null;
+let qaPollTimer = null;
+let submissionsCache = [];
+
+function renderMath(el) {
+  if (!el || typeof renderMathInElement !== "function") return;
+  renderMathInElement(el, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "$", right: "$", display: false },
+      { left: "\\(", right: "\\)", display: false },
+      { left: "\\[", right: "\\]", display: true }
+    ],
+    throwOnError: false
+  });
+}
+
+function escapeHtml(s) {
+  return (s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function renderMdWithMath(rawMd) {
+  const mathStore = [];
+  let md = (rawMd || "").replace(/\$\$[\s\S]+?\$\$/g, m => { mathStore.push(m); return `@@MATH_${mathStore.length - 1}@@`; });
+  md = md.replace(/\$[^\n$]+?\$/g, m => { mathStore.push(m); return `@@MATH_${mathStore.length - 1}@@`; });
+  let html = marked.parse(md, { breaks: true });
+  html = html.replace(/@@MATH_(\d+)@@/g, (_, i) => mathStore[Number(i)]);
+  return html;
+}
+
+const STATIC_NOTES = [
+  { file: "大学物理实验理论一天速通复习计划.md", title: "📅 1天速通复习计划 & 阅卷红线" },
+  { file: "01-测量误差与有效数字速查.md", title: "📏 01 · 测量误差、仪器误差表与有效数字" },
+  { file: "02-不确定度框架与传递公式.md", title: "📐 02 · 不确定度框架、传递表与大题模板" },
+  { file: "03-最小二乘法与作图规范红线.md", title: "📈 03 · 最小二乘法、逐差法与作图 6 要素" },
+  { file: "04-大物实验错题与批阅笔记.md", title: "📕 04 · 错题与 Agent 批阅笔记（实时同步）" }
+];
+let hasBackendApi = true;
+
+async function init() {
+  const qRes = await fetch("./data/questions.json");
+  allQuestions = await qRes.json();
+  allQuestions.forEach(q => qById[q.id] = q);
+  filteredQuestions = allQuestions.slice();
+
+  let notes = STATIC_NOTES;
+  try {
+    const nRes = await fetch("./api/notes");
+    if (nRes.ok) {
+      notes = await nRes.json();
+      const [pRes, sRes] = await Promise.all([fetch("./api/progress"), fetch("./api/submissions")]);
+      if (pRes.ok) progress = await pRes.json();
+      if (sRes.ok) submissionsCache = await sRes.json();
+    } else {
+      hasBackendApi = false;
+    }
+  } catch (e) {
+    hasBackendApi = false;
+  }
+
+  if (!hasBackendApi) {
+    try {
+      const saved = localStorage.getItem("physics_exp_progress");
+      if (saved) progress = JSON.parse(saved);
+    } catch (e) {}
+  }
+
+  document.getElementById("noteSelect").innerHTML = notes.map(n => `<option value="${n.file}">${n.title}</option>`).join("");
+  if (!progress.done) progress.done = {};
+  if (!progress.wrong) progress.wrong = [];
+
+  updateStats();
+  renderCurrentView();
+  loadNote("大学物理实验理论一天速通复习计划.md");
+}
+
+function updateStats() {
+  const doneKeys = Object.keys(progress.done);
+  const okCount = doneKeys.filter(k => progress.done[k] === "ok" || progress.done[k] === "graded").length;
+  const pct = doneKeys.length ? Math.round((okCount / doneKeys.length) * 100) : 0;
+  document.getElementById("statPill").textContent = `已刷 ${doneKeys.length} / ${allQuestions.length} · 掌握 ${pct}% · 错题 ${progress.wrong.length}`;
+}
+
+async function saveProgress() {
+  updateStats();
+  try { localStorage.setItem("physics_exp_progress", JSON.stringify(progress)); } catch (e) {}
+  if (!hasBackendApi) return;
+  try {
+    await fetch("./api/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(progress)
+    });
+  } catch (e) {}
+}
+
+function toggleSidebar() {
+  const rp = document.getElementById("rightPane");
+  const btn = document.getElementById("toggleNoteBtn");
+  rp.classList.toggle("hidden");
+  btn.classList.toggle("active", !rp.classList.contains("hidden"));
+}
+
+function openSidebar() {
+  document.getElementById("rightPane").classList.remove("hidden");
+  document.getElementById("toggleNoteBtn").classList.add("active");
+}
+
+async function loadNote(file, targetHeading = null, force = false) {
+  if (isEditingNote) cancelNoteEdit();
+  openSidebar();
+  currentNoteFile = file;
+  document.getElementById("noteSelect").value = file;
+  const bar = document.getElementById("noteLocateBar");
+  bar.classList.remove("active");
+
+  let content = "";
+  if (hasBackendApi) {
+    const res = await fetch(`./api/note?file=${encodeURIComponent(file)}&t=${Date.now()}`);
+    if (!res.ok) {
+      document.getElementById("noteBody").innerHTML = "<p>无法加载该笔记文件。</p>";
+      return;
+    }
+    const data = await res.json();
+    content = data.content || "";
+  } else {
+    const res = await fetch(`./notes/${encodeURIComponent(file)}?t=${Date.now()}`);
+    if (!res.ok) {
+      document.getElementById("noteBody").innerHTML = "<p>无法加载该笔记文件。</p>";
+      return;
+    }
+    content = await res.text();
+  }
+  currentNoteRaw = content;
+  const body = document.getElementById("noteBody");
+  body.innerHTML = renderMdWithMath(currentNoteRaw);
+  renderMath(body);
+  if (targetHeading) scrollToHeading(targetHeading);
+}
+
+function scrollToHeading(targetText) {
+  const body = document.getElementById("noteBody");
+  const headings = Array.from(body.querySelectorAll("h1, h2, h3"));
+  const norm = s => s.replace(/[\s#*★]+/g, "").toLowerCase();
+  const want = norm(targetText);
+  let hit = headings.find(h => norm(h.textContent).includes(want) || want.includes(norm(h.textContent)));
+  if (!hit) {
+    const numM = targetText.match(/^\d+\.\d+/);
+    if (numM) hit = headings.find(h => h.textContent.includes(numM[0]));
+  }
+  if (hit) {
+    hit.scrollIntoView({ behavior: "smooth", block: "start" });
+    hit.classList.remove("highlight-flash");
+    void hit.offsetWidth;
+    hit.classList.add("highlight-flash");
+    setTimeout(() => hit.classList.remove("highlight-flash"), 3000);
+    const bar = document.getElementById("noteLocateBar");
+    document.getElementById("noteLocateMsg").textContent = `🎯 已自动定位至章节：${hit.textContent.trim()}`;
+    bar.classList.add("active");
+  }
+}
+
+function toggleNoteEdit() {
+  isEditingNote = true;
+  document.getElementById("noteBody").style.display = "none";
+  document.getElementById("noteEditorWrap").classList.add("active");
+  document.getElementById("noteEditor").value = currentNoteRaw;
+  document.getElementById("noteSaveMsg").textContent = "";
+  document.getElementById("btnEditNote").style.display = "none";
+  document.getElementById("btnRefreshNote").style.display = "none";
+  document.getElementById("btnSaveNote").style.display = "inline-block";
+  document.getElementById("btnCancelNote").style.display = "inline-block";
+  document.getElementById("noteEditor").focus();
+}
+
+function cancelNoteEdit() {
+  isEditingNote = false;
+  document.getElementById("noteEditorWrap").classList.remove("active");
+  document.getElementById("noteBody").style.display = "block";
+  document.getElementById("btnEditNote").style.display = "inline-block";
+  document.getElementById("btnRefreshNote").style.display = "inline-block";
+  document.getElementById("btnSaveNote").style.display = "none";
+  document.getElementById("btnCancelNote").style.display = "none";
+}
+
+async function saveNoteEdit() {
+  const newContent = document.getElementById("noteEditor").value;
+  const msg = document.getElementById("noteSaveMsg");
+  msg.textContent = "⏳ 正在保存...";
+  const res = await fetch("/api/note", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ file: currentNoteFile, content: newContent })
+  });
+  if (res.ok) {
+    currentNoteRaw = newContent;
+    msg.textContent = "✅ 已保存";
+    cancelNoteEdit();
+    const body = document.getElementById("noteBody");
+    body.innerHTML = renderMdWithMath(currentNoteRaw);
+    renderMath(body);
+  } else {
+    msg.textContent = "❌ 保存失败";
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (isEditingNote && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    saveNoteEdit();
+  }
+});
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("filterBar").style.display = tab === "practice" ? "flex" : "none";
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  if (currentTab === "plan") renderPlanView();
+  else if (currentTab === "practice") renderPracticeView();
+  else if (currentTab === "calc") renderCalcView();
+  else renderSubmissionsView();
+}
+
+function chipClass(qid, extra = "") {
+  const st = progress.done[qid];
+  if (st === "ok") return `q-chip done-ok ${extra}`;
+  if (st === "err") return `q-chip done-err ${extra}`;
+  if (st === "graded") return `q-chip done-graded ${extra}`;
+  return `q-chip ${extra}`;
+}
+
+function jumpToQuestion(qid) {
+  document.getElementById("fModule").value = "ALL";
+  document.getElementById("fSource").value = "ALL";
+  document.getElementById("fType").value = "ALL";
+  document.getElementById("fStatus").value = "ALL";
+  document.getElementById("fSearch").value = "";
+  filteredQuestions = allQuestions.slice();
+  currentIdx = filteredQuestions.findIndex(x => x.id === qid);
+  if (currentIdx < 0) currentIdx = 0;
+  switchTab("practice");
+}
+
+function renderPlanView() {
+  const el = document.getElementById("mainScroll");
+  let html = `
+    <div class="redline-banner">
+      <strong>🚨 考前 3 条必守铁律（老师原话 + 阅卷红线）：</strong><br/>
+      1. <strong>作图</strong>：写全图名、物理量、单位、分刻度；一条线用 <code>×</code>（绝不用 <code>.</code>），两条线用 <code>×</code> 加其它非点符号。<br/>
+      2. <strong>计算与单位</strong>：有效位数要算对，<strong>几乎每个小问结果都有单位</strong>，不要漏写！大题必须写全「公式 + 数据代入 + 结果 + 单位」。<br/>
+      3. <strong>最小二乘法</strong>：考试给公式；中间 4–5 项计算至少保留 <strong>5–6 位</strong>（此时有效数字规则失效）；最终 <code>a</code> 末位与 <code>y</code> 对齐，<code>b</code> 与首尾 <code>Δy/Δx</code> 位数一致。
+    </div>
+  `;
+  for (const p of ONE_DAY_PLAN) {
+    let groupsHtml = "";
+    for (const g of p.groups) {
+      const qs = allQuestions.filter(g.filter);
+      groupsHtml += `<div class="day-section-label">${g.label}（${qs.length} 题）</div><div class="chip-row">` +
+        qs.map(q => `<button class="${chipClass(q.id, q.qtype === '计算题' ? 'concept' : '')}" onclick="jumpToQuestion('${q.id}')">${q.number} · ${q.qtype.slice(0,2)}</button>`).join("") +
+        `</div>`;
+    }
+    html += `
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-title">${p.phase}｜${p.title}</div>
+          <button class="day-note-btn" onclick="loadNote('${p.noteFile}', '${p.noteSection}')">📖 打开本章笔记</button>
+        </div>
+        <div class="day-sub">${p.desc}</div>
+        ${groupsHtml}
+      </div>`;
+  }
+  el.innerHTML = html;
+}
+
+function applyFilters() {
+  const mod = document.getElementById("fModule").value;
+  const src = document.getElementById("fSource").value;
+  const typ = document.getElementById("fType").value;
+  const st = document.getElementById("fStatus").value;
+  const kw = document.getElementById("fSearch").value.trim().toLowerCase();
+
+  filteredQuestions = allQuestions.filter(q => {
+    if (mod !== "ALL" && q.module !== mod) return false;
+    if (src !== "ALL" && q.source !== src) return false;
+    if (typ !== "ALL" && q.qtype !== typ) return false;
+    if (st === "todo" && progress.done[q.id]) return false;
+    if (st === "done" && !progress.done[q.id]) return false;
+    if (st === "wrong" && !progress.wrong.includes(q.id)) return false;
+    if (kw) {
+      const hay = `${q.module} ${q.source} ${q.number} ${q.text}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+  currentIdx = 0;
+  renderPracticeView();
+}
+
+function renderPracticeView() {
+  if (activePollTimer) { clearInterval(activePollTimer); activePollTimer = null; }
+  if (qaPollTimer) { clearInterval(qaPollTimer); qaPollTimer = null; }
+  selectedOpts = new Set();
+  pendingImageDataUrl = "";
+  const el = document.getElementById("mainScroll");
+  document.getElementById("qCounter").textContent = `${filteredQuestions.length ? currentIdx + 1 : 0} / ${filteredQuestions.length} 题`;
+
+  if (!filteredQuestions.length) {
+    el.innerHTML = `<div class="q-card"><p>当前筛选条件下没有题目，请调整筛选条件。</p></div>`;
+    return;
+  }
+
+  const q = filteredQuestions[currentIdx];
+  const color = MOD_COLORS[q.module] || "#7a98b8";
+
+  let interactHtml = "";
+  if (q.qtype === "选择题" && q.options.length >= 2) {
+    const isMulti = q.auto_key.length > 1;
+    interactHtml = `
+      <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">
+        ${isMulti ? "💡 本题有两空/多选，请勾选所有正确选项后提交" : "💡 点击选择答案后提交"}
+      </div>
+      <div class="options-list" id="optList">
+        ${q.options.map(o => `
+          <div class="opt-item" data-opt="${o.label}" onclick="toggleOpt('${o.label}', ${!isMulti})">
+            <span class="opt-label">${o.label}</span>
+            <span>${renderMdWithMath(o.text).replace(/^<p>|<\/p>\s*$/g, "")}</span>
+          </div>`).join("")}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="submitObjective()">✅ 提交核对并定位笔记</button>
+        <button class="btn" onclick="revealRefOnly()">👁️ 直接看答案解析</button>
+      </div>`;
+  } else if (q.qtype === "填空题") {
+    const blankCount = Math.max(1, Math.min(6, (q.text.match(/（\s+）|\(\s+\)/g) || []).length));
+    let rows = "";
+    for (let i = 1; i <= blankCount; i++) {
+      rows += `<div class="blank-row"><label>第 ${i} 空：</label><input type="text" class="blank-in" placeholder="输入答案（记得检查有效数字和单位）..." /></div>`;
+    }
+    interactHtml = `
+      <div class="blank-inputs">${rows}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="submitBlank()">✅ 提交核对并定位笔记</button>
+        <button class="btn" onclick="revealRefOnly()">👁️ 直接看答案解析</button>
+      </div>`;
+  } else {
+    interactHtml = `
+      <div class="sub-box">
+        <div style="font-size:13px;font-weight:700;color:#c4b5fd;margin-bottom:8px;">
+          ✍️ 在线作答或粘贴手写/作图照片提交给 Agent 按阅卷标准批阅
+        </div>
+        <textarea id="subText" placeholder="在此输入你的分步计算过程（公式 + 数据代入 + 结果 + 单位）或简述要点，也可直接 Ctrl+V 粘贴手写/作图照片..."></textarea>
+        <div class="upload-zone" onclick="document.getElementById('imgFileInput').click()">
+          📷 点击上传手写计算/作图照片 / 或直接按 <strong>Ctrl + V</strong> 粘贴截图
+          <input id="imgFileInput" type="file" accept="image/*" style="display:none;" onchange="handleFileSelect(event)" />
+        </div>
+        <div id="imgPreviewWrap"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button class="btn btn-agent" id="btnAgentSubmit" onclick="submitToAgent()">🤖 提交给 Agent 批阅</button>
+          <button class="btn btn-primary" onclick="revealRefOnly()">👁️ 查看标准答案与扣分红线</button>
+          <button class="btn btn-green" onclick="markSelf('${q.id}', true)">✅ 记为掌握</button>
+          <button class="btn btn-red" onclick="markSelf('${q.id}', false)">${progress.wrong.includes(q.id) ? "📕 已在错题本" : "❌ 加入错题本"}</button>
+        </div>
+      </div>`;
+  }
+
+  const existingSub = submissionsCache.find(s => s.qid === q.id);
+  const existingSubHtml = existingSub ? renderSubmissionBoxHtml(existingSub) : "";
+
+  const startStrip = Math.max(0, currentIdx - 15);
+  const endStrip = Math.min(filteredQuestions.length, startStrip + 45);
+  let stripHtml = "";
+  for (let i = startStrip; i < endStrip; i++) {
+    const fq = filteredQuestions[i];
+    const st = progress.done[fq.id];
+    const cls = ["q-dot", i === currentIdx ? "active" : "", st === "ok" ? "done-ok" : st === "err" ? "done-err" : st === "graded" ? "done-graded" : ""].join(" ");
+    stripHtml += `<button class="${cls}" onclick="gotoFiltered(${i})" title="${fq.source} ${fq.number}">${i + 1}</button>`;
+  }
+
+  el.innerHTML = `
+    <div class="practice-nav">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn" onclick="switchTab('plan')">🏠 返回计划</button>
+        <button class="btn" onclick="stepQ(-1)" ${currentIdx === 0 ? "disabled" : ""}>← 上一题</button>
+        <button class="btn" onclick="stepQ(1)" ${currentIdx >= filteredQuestions.length - 1 ? "disabled" : ""}>下一题 →</button>
+      </div>
+      <button class="day-note-btn" onclick="loadNote('${q.note_file}', '${q.note_section}')">🎯 定位右侧考点：${q.note_section}</button>
+    </div>
+
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="mod-pill" style="background:${color};">${q.module} #${q.q_idx}</span>
+        <span class="meta-tag">${q.qtype}</span>
+        <span class="meta-tag">${q.source} · ${q.number}</span>
+      </div>
+      <div class="q-stem">${renderMdWithMath(q.text)}</div>
+      ${interactHtml}
+      <div id="resultArea">${existingSubHtml}</div>
+      <div id="markToast" style="margin-top:8px;font-size:12.5px;font-weight:600;"></div>
+      <div class="q-list-strip">${stripHtml}</div>
+    </div>
+
+    <div class="qa-panel">
+      <div class="qa-header">
+        <span class="qa-title">💬 基于本题向 Agent 追问答疑（${q.source} ${q.number}）</span>
+        <span style="font-size:11.5px;color:var(--text-muted);">Enter 发送 · Shift+Enter 换行</span>
+      </div>
+      <div class="qa-quick-row">
+        <button class="qa-quick-btn" onclick="quickAsk('请一步步讲清这道题的有效数字/不确定度计算细节')">💡 讲清计算细节</button>
+        <button class="qa-quick-btn" onclick="quickAsk('这道题考试最容易踩的扣分坑是什么？')">⚠️ 易错扣分坑点</button>
+        <button class="qa-quick-btn" onclick="quickAsk('请帮我把这题的错因记入错题笔记')">📕 记入错题笔记</button>
+      </div>
+      <div class="qa-history" id="qaHistory"></div>
+      <div class="qa-input-row">
+        <textarea id="qaInput" placeholder="输入针对本题的问题..." onkeydown="handleQaKeydown(event)"></textarea>
+        <button class="btn btn-agent" id="btnQaSend" onclick="sendQaAsk()">发送提问</button>
+      </div>
+    </div>
+  `;
+
+  renderMath(el);
+  loadQaHistory(q);
+  if (existingSub && existingSub.status === "pending") startPollingSubmission(existingSub.sub_id, q);
+}
+
+function gotoFiltered(i) { currentIdx = i; renderPracticeView(); }
+function stepQ(delta) {
+  const next = currentIdx + delta;
+  if (next >= 0 && next < filteredQuestions.length) { currentIdx = next; renderPracticeView(); }
+}
+
+function toggleOpt(label, single = false) {
+  if (single) selectedOpts.clear();
+  if (selectedOpts.has(label)) selectedOpts.delete(label);
+  else selectedOpts.add(label);
+  document.querySelectorAll("#optList .opt-item").forEach(el => {
+    el.classList.toggle("selected", selectedOpts.has(el.dataset.opt));
+  });
+}
+
+function buildRefAnswerHtml(q) {
+  return `<div style="margin-top:8px;"><strong>📘 标准参考答案与解析：</strong><div style="margin-top:6px;">${renderMdWithMath(q.answer)}</div></div>`;
+}
+
+function submitObjective() {
+  const q = filteredQuestions[currentIdx];
+  if (!selectedOpts.size) { alert("请先选择选项！"); return; }
+  const userArr = Array.from(selectedOpts).sort();
+  const keyArr = (q.auto_key || []).slice().sort();
+  const isRight = keyArr.length > 0 && userArr.join(",") === keyArr.join(",");
+
+  document.querySelectorAll("#optList .opt-item").forEach(el => {
+    const lbl = el.dataset.opt;
+    el.classList.remove("selected", "correct", "wrong");
+    if (keyArr.includes(lbl)) el.classList.add("correct");
+    else if (selectedOpts.has(lbl)) el.classList.add("wrong");
+  });
+
+  progress.done[q.id] = isRight ? "ok" : "err";
+  if (!isRight && !progress.wrong.includes(q.id)) progress.wrong.push(q.id);
+  if (isRight) progress.wrong = progress.wrong.filter(id => id !== q.id);
+  saveProgress();
+
+  const area = document.getElementById("resultArea");
+  const verdict = isRight
+    ? `<strong style="color:#4ade80;">✅ 回答正确！</strong>（你的答案：${userArr.join("、")}）`
+    : `<strong style="color:#f87171;">❌ 回答有误</strong>（你的答案：${userArr.join("、")} ｜ 标准答案：${keyArr.join("、")}）`;
+  area.innerHTML = `<div class="result-box ${isRight ? "ok" : "err"}">${verdict}${buildRefAnswerHtml(q)}</div>`;
+  renderMath(area);
+  loadNote(q.note_file, q.note_section);
+}
+
+function submitBlank() {
+  const q = filteredQuestions[currentIdx];
+  const vals = Array.from(document.querySelectorAll(".blank-in")).map((el, i) => `空${i+1}: ${el.value.trim() || "（未填）"}`);
+  const area = document.getElementById("resultArea");
+  area.innerHTML = `
+    <div class="result-box">
+      <div><strong>你的作答：</strong>${escapeHtml(vals.join(" ｜ "))}</div>
+      ${buildRefAnswerHtml(q)}
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <button class="btn btn-green" onclick="markSelf('${q.id}', true)">✅ 答对了（记为掌握）</button>
+        <button class="btn btn-red" onclick="markSelf('${q.id}', false)">❌ 答错了（加入错题本）</button>
+      </div>
+    </div>`;
+  renderMath(area);
+  loadNote(q.note_file, q.note_section);
+}
+
+function revealRefOnly() {
+  const q = filteredQuestions[currentIdx];
+  const area = document.getElementById("resultArea");
+  area.innerHTML = `
+    <div class="result-box">
+      ${buildRefAnswerHtml(q)}
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <button class="btn btn-green" onclick="markSelf('${q.id}', true)">✅ 已掌握</button>
+        <button class="btn btn-red" onclick="markSelf('${q.id}', false)">❌ 加入错题本</button>
+      </div>
+    </div>`;
+  renderMath(area);
+  loadNote(q.note_file, q.note_section);
+}
+
+function markSelf(qid, ok) {
+  progress.done[qid] = ok ? "ok" : "err";
+  if (!ok && !progress.wrong.includes(qid)) progress.wrong.push(qid);
+  if (ok) progress.wrong = progress.wrong.filter(id => id !== qid);
+  saveProgress();
+  const toast = document.getElementById("markToast");
+  if (toast) {
+    toast.textContent = ok ? "✅ 已标记为掌握" : "📕 已收进错题本（可在筛选栏切至「错题本」集中复习）";
+    toast.style.color = ok ? "var(--v-green)" : "var(--v-red)";
+  }
+}
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) readImageFile(file);
+}
+function readImageFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    pendingImageDataUrl = ev.target.result;
+    document.getElementById("imgPreviewWrap").innerHTML = `
+      <div class="upload-preview">
+        <img src="${pendingImageDataUrl}" />
+        <div style="margin-top:4px;"><button class="btn" style="padding:3px 8px;font-size:12px;" onclick="clearUploadImg()">移除图片</button></div>
+      </div>`;
+  };
+  reader.readAsDataURL(file);
+}
+function clearUploadImg() {
+  pendingImageDataUrl = "";
+  const w = document.getElementById("imgPreviewWrap");
+  if (w) w.innerHTML = "";
+}
+document.addEventListener("paste", e => {
+  if (currentTab !== "practice") return;
+  const items = (e.clipboardData || {}).items || [];
+  for (const it of items) {
+    if (it.type.startsWith("image/")) {
+      const f = it.getAsFile();
+      if (f) { readImageFile(f); e.preventDefault(); break; }
+    }
+  }
+});
+
+async function submitToAgent() {
+  const q = filteredQuestions[currentIdx];
+  const userText = (document.getElementById("subText")?.value || "").trim();
+  if (!userText && !pendingImageDataUrl) { alert("请先输入解答或粘贴一张手写/作图照片！"); return; }
+  const btn = document.getElementById("btnAgentSubmit");
+  btn.disabled = true;
+  btn.textContent = "⏳ 正在提交...";
+  const res = await fetch("/api/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      qid: q.id, module: q.module, q_idx: q.q_idx, qtype: q.qtype,
+      source: q.source, number: q.number, question_text: q.text, ref_answer: q.answer,
+      note_file: q.note_file, note_section: q.note_section,
+      user_text: userText, image_data_url: pendingImageDataUrl
+    })
+  });
+  const sub = await res.json();
+  submissionsCache.unshift(sub);
+  document.getElementById("resultArea").innerHTML = renderSubmissionBoxHtml(sub);
+  btn.disabled = false;
+  btn.textContent = "🤖 重新提交给 Agent 批阅";
+  startPollingSubmission(sub.sub_id, q);
+}
+
+function renderSubmissionBoxHtml(sub) {
+  const imgTag = sub.image_url ? `<div><img src="${sub.image_url}" style="max-height:180px;border-radius:6px;margin:8px 0;" /></div>` : "";
+  if (sub.status === "pending") {
+    return `<div class="result-box agent-pending"><strong>⏳ 已提交给 Agent（ID: ${sub.sub_id}）</strong><div style="margin-top:4px;font-size:13px;">等待批阅完成后会自动刷新结果...</div>${imgTag}</div>`;
+  }
+  return `<div class="result-box agent-graded"><strong>🤖 Agent 批阅完成</strong>${imgTag}<div>${renderMdWithMath(sub.feedback || "")}</div></div>`;
+}
+
+function startPollingSubmission(subId, q) {
+  if (activePollTimer) clearInterval(activePollTimer);
+  activePollTimer = setInterval(async () => {
+    try {
+      const r = await fetch(`/api/submission/${encodeURIComponent(subId)}`);
+      if (!r.ok) return;
+      const latest = await r.json();
+      if (latest.status === "graded") {
+        clearInterval(activePollTimer);
+        activePollTimer = null;
+        const idx = submissionsCache.findIndex(s => s.sub_id === subId);
+        if (idx >= 0) submissionsCache[idx] = latest;
+        progress.done[q.id] = "graded";
+        saveProgress();
+        const area = document.getElementById("resultArea");
+        if (area) { area.innerHTML = renderSubmissionBoxHtml(latest); renderMath(area); }
+      }
+    } catch (e) {}
+  }, 2000);
+}
+
+async function renderSubmissionsView() {
+  const r = await fetch("/api/submissions");
+  submissionsCache = await r.json();
+  const el = document.getElementById("mainScroll");
+  if (!submissionsCache.length) {
+    el.innerHTML = `<div class="q-card"><p>暂无主观题/作图题提交记录。在刷题页提交文字或手写/作图照片后，批阅记录会保存在这里。</p></div>`;
+    return;
+  }
+  el.innerHTML = submissionsCache.map(s => `
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-title">${s.source} ${s.number}（${s.module}）</div>
+        <button class="day-note-btn" onclick="jumpToQuestion('${s.qid}')">查看原题</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">你的文本作答：${escapeHtml(s.user_text || "（图片提交）")}</div>
+      ${renderSubmissionBoxHtml(s)}
+    </div>`).join("");
+  renderMath(el);
+}
+
+function handleQaKeydown(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendQaAsk(); } }
+function quickAsk(text) { const inp = document.getElementById("qaInput"); if (inp) { inp.value = text; sendQaAsk(); } }
+
+function renderQaTurns(turns, q) {
+  const box = document.getElementById("qaHistory");
+  if (!box) return;
+  if (!turns || !turns.length) {
+    box.innerHTML = `<div style="font-size:12.5px;color:var(--text-faint);">对本题计算步骤或规则有疑问？直接在此提问。</div>`;
+    return;
+  }
+  box.innerHTML = turns.map(t => {
+    const u = `<div class="qa-msg-user"><strong>我：</strong>${escapeHtml(t.user_question)}</div>`;
+    if (t.status === "pending") return u + `<div class="qa-msg-agent pending">⏳ Agent 正在答疑中...</div>`;
+    return u + `<div class="qa-msg-agent">${renderMdWithMath(t.agent_reply || "")}</div>`;
+  }).join("");
+  renderMath(box);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function loadQaHistory(q) {
+  try {
+    const r = await fetch(`/api/qa/${encodeURIComponent(q.id)}?t=${Date.now()}`);
+    if (!r.ok) return;
+    const data = await r.json();
+    renderQaTurns(data.turns || [], q);
+  } catch (e) {}
+}
+
+async function sendQaAsk() {
+  const q = filteredQuestions[currentIdx];
+  const inp = document.getElementById("qaInput");
+  if (!q || !inp) return;
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = "";
+  await fetch("/api/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      qid: q.id, module: q.module, q_idx: q.q_idx, source: q.source, number: q.number,
+      question_text: q.text, ref_answer: q.answer, note_file: q.note_file, note_section: q.note_section,
+      user_question: text
+    })
+  });
+  await loadQaHistory(q);
+}
+
+// ==============================================================================
+// Interactive Uncertainty & Least Squares Verification Lab
+// ==============================================================================
+function renderCalcView() {
+  const el = document.getElementById("mainScroll");
+  el.innerHTML = `
+    <div class="calc-grid">
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-title">📐 直接 & 间接不确定度分步核验器（练大题秒核每一步！）</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="day-note-btn" onclick="presetUnc('ex1')">载入习题课正方体</button>
+            <button class="day-note-btn" onclick="presetUnc('p23')">载入23-24铅球直径</button>
+            <button class="day-note-btn" onclick="presetUnc('p24')">载入24-25塑料米尺</button>
+          </div>
+        </div>
+        <div class="day-section-label">测量数据（空格或逗号分隔）：</div>
+        <input class="calc-input" id="uncData" value="112.3, 112.7, 114.0, 112.5, 113.4, 111.8, 112.1, 112.8, 111.0, 112.3" />
+        <div class="calc-row">
+          <label style="font-size:12.5px;color:var(--text-muted);">Δ仪：</label>
+          <input class="calc-input" id="uncInst" style="width:90px;" value="0.5" />
+          <label style="font-size:12.5px;color:var(--text-muted);">Δ估：</label>
+          <input class="calc-input" id="uncEst" style="width:90px;" value="0.2" />
+          <label style="font-size:12.5px;color:var(--text-muted);">幂次 p (如 V=L³ 取 3)：</label>
+          <input class="calc-input" id="uncPow" style="width:70px;" value="3" />
+          <button class="btn btn-primary" onclick="runUncCalc()">⚡ 立即验算</button>
+        </div>
+        <div id="uncResult"></div>
+      </div>
+
+      <div class="day-card">
+        <div class="day-header">
+          <div class="day-title">📈 最小二乘法 (y = a + bx) 6位中间值 & 规范作图预览</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="day-note-btn" onclick="presetOls('ex2')">载入习题课10组</button>
+            <button class="day-note-btn" onclick="presetOls('p23')">载入23-24 8组</button>
+            <button class="day-note-btn" onclick="presetOls('p24')">载入24-25 6组</button>
+          </div>
+        </div>
+        <div class="day-section-label">自变量 x（如温度 t / T，逗号或空格分隔）：</div>
+        <input class="calc-input" id="olsX" value="5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0" />
+        <div class="day-section-label">因变量 y（如电阻 R，逗号或空格分隔）：</div>
+        <input class="calc-input" id="olsY" value="10.35, 10.51, 10.64, 10.76, 10.94, 11.08, 11.22, 11.40" />
+        <div class="calc-row">
+          <button class="btn btn-primary" onclick="runOlsCalc()">⚡ 立即验算并生成规范图预览</button>
+        </div>
+        <div id="olsResult"></div>
+      </div>
+    </div>
+  `;
+  runUncCalc();
+  runOlsCalc();
+}
+
+function presetUnc(tag) {
+  if (tag === "ex1") {
+    document.getElementById("uncData").value = "142.32, 142.72, 142.90, 142.48, 142.84, 142.14, 142.06, 142.82, 142.26, 142.30";
+    document.getElementById("uncInst").value = "0.02";
+    document.getElementById("uncEst").value = "0";
+    document.getElementById("uncPow").value = "3";
+  } else if (tag === "p23") {
+    document.getElementById("uncData").value = "40.50, 40.52, 40.48, 40.52, 40.56, 40.52, 40.50, 40.48, 40.46, 40.52";
+    document.getElementById("uncInst").value = "0.02";
+    document.getElementById("uncEst").value = "0";
+    document.getElementById("uncPow").value = "3";
+  } else {
+    document.getElementById("uncData").value = "112.3, 112.7, 114.0, 112.5, 113.4, 111.8, 112.1, 112.8, 111.0, 112.3";
+    document.getElementById("uncInst").value = "0.5";
+    document.getElementById("uncEst").value = "0.2";
+    document.getElementById("uncPow").value = "3";
+  }
+  runUncCalc();
+}
+
+function runUncCalc() {
+  const nums = document.getElementById("uncData").value.split(/[\s,，]+/).map(Number).filter(v => !isNaN(v));
+  const dInst = Number(document.getElementById("uncInst").value) || 0;
+  const dEst = Number(document.getElementById("uncEst").value) || 0;
+  const p = Number(document.getElementById("uncPow").value) || 1;
+  if (nums.length < 2) { document.getElementById("uncResult").innerHTML = "<p>请输入至少 2 个有效数字。</p>"; return; }
+  const n = nums.length;
+  const mean = nums.reduce((a,b) => a+b, 0) / n;
+  const ua = Math.sqrt(nums.reduce((s,v) => s + (v - mean)**2, 0) / (n * (n - 1)));
+  const ub = Math.sqrt((dInst / Math.sqrt(3))**2 + (dEst / Math.sqrt(3))**2);
+  const sig = Math.sqrt(ua**2 + ub**2);
+  const valP = Math.pow(mean, p);
+  const relP = Math.abs(p) * sig / mean;
+  const sigP = relP * valP;
+
+  document.getElementById("uncResult").innerHTML = `
+    <div class="calc-out-grid">
+      <div class="calc-kv"><div class="k">样本数 n / 平均值 x̄</div><div class="v">${n} / ${mean.toFixed(4)}</div></div>
+      <div class="calc-kv"><div class="k">A 类不确定度 u_A</div><div class="v">${ua.toFixed(5)}</div></div>
+      <div class="calc-kv"><div class="k">B 类不确定度 u_B</div><div class="v">${ub.toFixed(5)}</div></div>
+      <div class="calc-kv"><div class="k">直接合成 σ_直</div><div class="v">${sig.toFixed(5)}</div></div>
+      <div class="calc-kv"><div class="k">间接量 x̄^${p}</div><div class="v">${valP.toExponential(4)}</div></div>
+      <div class="calc-kv"><div class="k">相对不确定度 |p|σ/x̄</div><div class="v">${(relP*100).toFixed(4)}%</div></div>
+      <div class="calc-kv"><div class="k">间接绝对不确定度 σ_间</div><div class="v">${sigP.toExponential(3)}</div></div>
+    </div>`;
+}
+
+function presetOls(tag) {
+  if (tag === "ex2") {
+    document.getElementById("olsX").value = "0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0";
+    document.getElementById("olsY").value = "10.20, 10.35, 10.51, 10.64, 10.79, 10.94, 11.08, 11.22, 11.36, 11.53";
+  } else if (tag === "p23") {
+    document.getElementById("olsX").value = "5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0";
+    document.getElementById("olsY").value = "10.35, 10.51, 10.64, 10.76, 10.94, 11.08, 11.22, 11.40";
+  } else {
+    document.getElementById("olsX").value = "310, 315, 320, 325, 330, 335";
+    document.getElementById("olsY").value = "11.20, 11.36, 11.49, 11.61, 11.79, 11.93";
+  }
+  runOlsCalc();
+}
+
+function runOlsCalc() {
+  const xs = document.getElementById("olsX").value.split(/[\s,，]+/).map(Number).filter(v => !isNaN(v));
+  const ys = document.getElementById("olsY").value.split(/[\s,，]+/).map(Number).filter(v => !isNaN(v));
+  if (xs.length < 2 || xs.length !== ys.length) {
+    document.getElementById("olsResult").innerHTML = "<p>x 与 y 数量必须相等且不少于 2 组。</p>";
+    return;
+  }
+  const n = xs.length;
+  const mx = xs.reduce((a,b)=>a+b,0) / n;
+  const my = ys.reduce((a,b)=>a+b,0) / n;
+  const mxy = xs.reduce((s,x,i)=>s + x*ys[i], 0) / n;
+  const mx2 = xs.reduce((s,x)=>s + x*x, 0) / n;
+  const denom = mx*mx - mx2;
+  const a = (mx*mxy - my*mx2) / denom;
+  const b = (mx*my - mxy) / denom;
+  const bPrime = (ys[n-1] - ys[0]) / (xs[n-1] - xs[0]);
+
+  // Build clean SVG plot with '×' markers
+  const W = 440, H = 210, padL = 48, padR = 20, padT = 24, padB = 34;
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const rx = (maxX - minX) || 1, ry = (maxY - minY) || 1;
+  const sx = x => padL + ((x - minX + rx*0.08) / (rx*1.16)) * (W - padL - padR);
+  const sy = y => H - padB - ((y - minY + ry*0.1) / (ry*1.2)) * (H - padT - padB);
+  const x1 = minX - rx*0.04, x2 = maxX + rx*0.04;
+  const ptsSvg = xs.map((x,i) => {
+    const px = sx(x).toFixed(1), py = sy(ys[i]).toFixed(1);
+    return `<g stroke="#c48787" stroke-width="1.8"><line x1="${px-4}" y1="${py-4}" x2="${+px+4}" y2="${+py+4}"/><line x1="${+px+4}" y1="${py-4}" x2="${px-4}" y2="${+py+4}"/></g>`;
+  }).join("");
+
+  document.getElementById("olsResult").innerHTML = `
+    <div class="calc-out-grid">
+      <div class="calc-kv"><div class="k">x̄（中间保留5-6位）</div><div class="v">${mx.toFixed(5)}</div></div>
+      <div class="calc-kv"><div class="k">ȳ（中间保留5-6位）</div><div class="v">${my.toFixed(6)}</div></div>
+      <div class="calc-kv"><div class="k">x·y 均值 (x̄ȳ 区分!)</div><div class="v">${mxy.toFixed(5)}</div></div>
+      <div class="calc-kv"><div class="k">x² 均值</div><div class="v">${mx2.toFixed(4)}</div></div>
+      <div class="calc-kv"><div class="k">截距 a（末位与 y 对齐）</div><div class="v" style="color:var(--v-green);">${a.toFixed(5)}</div></div>
+      <div class="calc-kv"><div class="k">斜率 b（位数同首尾 Δy/Δx）</div><div class="v" style="color:var(--v-green);">${b.toFixed(6)}</div></div>
+    </div>
+    <div style="margin-top:8px;font-size:12.5px;color:var(--text-muted);">
+      💡 首尾两组参考斜率：<code>(${ys[n-1]} - ${ys[0]}) / (${xs[n-1]} - ${xs[0]}) = ${(ys[n-1]-ys[0]).toFixed(3)} / ${(xs[n-1]-xs[0]).toFixed(3)} = ${bPrime.toFixed(5)}</code>（用来确定 b 最终保留几位有效数字！）
+    </div>
+    <div style="margin-top:10px;background:var(--bg-base);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;">
+      <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;">
+        <text x="${W/2}" y="15" text-anchor="middle" fill="#7da8a8" font-size="12" font-weight="700">规范作图预览（使用 × 描点 + 光滑拟合直线）</text>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#4a5968" stroke-width="1.2"/>
+        <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#4a5968" stroke-width="1.2"/>
+        <line x1="${sx(x1).toFixed(1)}" y1="${sy(a+b*x1).toFixed(1)}" x2="${sx(x2).toFixed(1)}" y2="${sy(a+b*x2).toFixed(1)}" stroke="#7a98b8" stroke-width="1.8"/>
+        ${ptsSvg}
+        <text x="${W/2}" y="${H-8}" text-anchor="middle" fill="#7d8fa2" font-size="11">x (标出物理量与单位)</text>
+        <text x="14" y="${H/2}" text-anchor="middle" fill="#7d8fa2" font-size="11" transform="rotate(-90 14 ${H/2})">y (物理量与单位)</text>
+      </svg>
+    </div>`;
+}
+
+init();
+</script>
+</body>
+</html>
