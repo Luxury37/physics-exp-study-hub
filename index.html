@@ -733,6 +733,7 @@ function renderMdWithMath(rawMd) {
 
 const STATIC_NOTES = [
   { file: "大学物理实验理论一天速通复习计划.md", title: "📅 1天速通复习计划 & 阅卷红线" },
+  { file: "__mindmap__", title: "🧠 知识体系总览交互思维导图" },
   { file: "01-测量误差与有效数字速查.md", title: "📏 01 · 测量误差、仪器误差表与有效数字" },
   { file: "02-不确定度框架与传递公式.md", title: "📐 02 · 不确定度框架、传递表与大题模板" },
   { file: "03-最小二乘法与作图规范红线.md", title: "📈 03 · 最小二乘法、逐差法与作图 6 要素" },
@@ -816,12 +817,32 @@ async function loadNote(file, targetHeading = null, force = false) {
   document.getElementById("noteSelect").value = file;
   const bar = document.getElementById("noteLocateBar");
   bar.classList.remove("active");
+  const body = document.getElementById("noteBody");
+
+  if (file === "__mindmap__") {
+    document.getElementById("btnEditNote").style.display = "none";
+    body.style.padding = "0";
+    body.style.overflow = "hidden";
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;height:100%;">
+        <div style="padding:6px 12px;background:var(--bg-tertiary);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--v-cyan);">
+          <span>🧠 交互式知识体系思维导图（可拖拽 / 缩放 / 搜索 / 折叠）</span>
+          <a href="./mindmap.html" target="_blank" class="day-note-btn" style="text-decoration:none;">↗ 新标签全屏查看</a>
+        </div>
+        <iframe src="./mindmap.html" style="flex:1;width:100%;border:none;background:#161f24;"></iframe>
+      </div>`;
+    return;
+  }
+
+  document.getElementById("btnEditNote").style.display = "inline-block";
+  body.style.padding = "16px 20px 60px 20px";
+  body.style.overflow = "auto";
 
   let content = "";
   if (hasBackendApi) {
     const res = await fetch(`./api/note?file=${encodeURIComponent(file)}&t=${Date.now()}`);
     if (!res.ok) {
-      document.getElementById("noteBody").innerHTML = "<p>无法加载该笔记文件。</p>";
+      body.innerHTML = "<p>无法加载该笔记文件。</p>";
       return;
     }
     const data = await res.json();
@@ -829,13 +850,12 @@ async function loadNote(file, targetHeading = null, force = false) {
   } else {
     const res = await fetch(`./notes/${encodeURIComponent(file)}?t=${Date.now()}`);
     if (!res.ok) {
-      document.getElementById("noteBody").innerHTML = "<p>无法加载该笔记文件。</p>";
+      body.innerHTML = "<p>无法加载该笔记文件。</p>";
       return;
     }
     content = await res.text();
   }
   currentNoteRaw = content;
-  const body = document.getElementById("noteBody");
   body.innerHTML = renderMdWithMath(currentNoteRaw);
   renderMath(body);
   if (targetHeading) scrollToHeading(targetHeading);

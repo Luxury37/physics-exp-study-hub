@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>大学物理实验理论 · 知识体系交互思维导图</title>
+<style>
+  :root {
+    --bg: #161f24;
+    --surface: #1d262b;
+    --surface2: #222c32;
+    --border: #2e3942;
+    --text: #c8d2e0;
+    --muted: #7d8fa2;
+    --blue: #7a98b8;
+    --cyan: #7da8a8;
+    --purple: #9d8cc4;
+    --red: #c48787;
+    --orange: #c49e7d;
+    --green: #8daa8d;
+    --yellow: #c4bc8a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Microsoft YaHei", "PingFang SC", sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background: #182126;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  .toolbar input {
+    width: 155px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .toolbar input:focus { border-color: var(--cyan); }
+  .toolbar button {
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .toolbar button:hover { border-color: var(--blue); background: rgba(122,152,184,0.2); }
+  .zoom-label { font-size: 12px; color: var(--muted); min-width: 40px; text-align: center; }
+  .hint { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+
+  .stage {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(125,143,162,0.18) 1px, transparent 0) 0 0 / 22px 22px,
+      var(--bg);
+  }
+  .stage.dragging { cursor: grabbing; }
+  .viewport {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+  svg.wires {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Mindmap Tree Layout */
+  .mm-root-wrap {
+    display: flex;
+    align-items: center;
+    padding: 40px 60px;
+  }
+  .mm-node-row {
+    display: flex;
+    align-items: center;
+  }
+  .mm-children {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-left: 38px;
+  }
+  .mm-children.collapsed { display: none; }
+
+  .mm-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+    max-width: 310px;
+    user-select: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+  }
+  .mm-box.clickable { cursor: pointer; }
+  .mm-box.clickable:hover { transform: translateY(-1px); background: var(--surface2); }
+  .mm-box.depth-0 {
+    font-size: 15.5px;
+    font-weight: 700;
+    padding: 11px 16px;
+    background: linear-gradient(135deg, rgba(125,168,168,0.24), rgba(122,152,184,0.22));
+    border-color: var(--cyan);
+    color: #eef4fa;
+  }
+  .mm-box.depth-1 {
+    font-size: 13.8px;
+    font-weight: 700;
+    border-left-width: 4px;
+  }
+  .mm-box.depth-2 {
+    font-size: 12.8px;
+    font-weight: 600;
+  }
+  .mm-box.depth-3 {
+    font-size: 12.2px;
+    color: #b7c4d4;
+    background: rgba(24,33,38,0.92);
+    max-width: 360px;
+  }
+  .mm-box.match {
+    box-shadow: 0 0 0 2px var(--yellow), 0 0 14px rgba(196,188,138,0.45);
+    border-color: var(--yellow) !important;
+    background: rgba(196,188,138,0.16);
+    color: #fff;
+  }
+  .mm-box.dim { opacity: 0.25; }
+
+  .mm-toggle {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(0,0,0,0.25);
+    color: var(--text);
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: 4px;
+  }
+  .mm-badge {
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.08);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <input type="search" id="searchInput" placeholder="搜索公式/概念/红线..." oninput="applySearch()" />
+  <button onclick="expandAll()">展开全部</button>
+  <button onclick="collapseToL1()">只看主干</button>
+  <button onclick="zoomBy(0.15)">＋</button>
+  <span class="zoom-label" id="zoomLabel">100%</span>
+  <button onclick="zoomBy(-0.15)">－</button>
+  <button onclick="fitView()">居中适配</button>
+  <span class="hint">拖拽空白平移 · 滚轮缩放 · 点击节点折叠/展开</span>
+</div>
+
+<div class="stage" id="stage">
+  <div class="viewport" id="viewport">
+    <svg class="wires" id="wires"></svg>
+    <div class="mm-root-wrap" id="treeRoot"></div>
+  </div>
+</div>
+
+<script>
+const MINDMAP_DATA = {
+  text: "🔬 大学物理实验 I 理论知识体系",
+  color: "#7da8a8",
+  children: [
+    {
+      text: "📏 1. 测量与误差基础",
+      color: "#7a98b8",
+      children: [
+        {
+          text: "测量分类与四要素",
+          children: [
+            { text: "按方法：直接测量（仪器直读） / 间接测量（函数计算）" },
+            { text: "按条件：等精度测量 / 非等精度测量" },
+            { text: "测量四要素（必背）：测量对象 · 测量单位 · 测量方法 · 测量准确度" }
+          ]
+        },
+        {
+          text: "误差来源与基本量",
+          children: [
+            { text: "四大来源（必背）：仪器 · 方法 · 环境 · 人员" },
+            { text: "绝对误差 Δx = x测 − x真；相对误差 E = (Δx / x真) × 100%" },
+            { text: "修正值 C = −Δx = x真 − x测（与误差等值异号）" },
+            { text: "扣除零差 → 消除系统误差" }
+          ]
+        },
+        {
+          text: "误差分类、三度与坏值剔除",
+          children: [
+            { text: "系统误差：恒定或按规律变化，多次测量不可减小 → 决定【正确度】" },
+            { text: "偶然误差：随机性产生，多次测量可减小 → 决定【精密度】" },
+            { text: "准确度 = 精密度 + 正确度的综合反映" },
+            { text: "正态分布三特性（必背）：单峰性 · 有界性 · 对称性" },
+            { text: "拉依达准则（3σ）：超出 ±3σ 概率仅 0.3%，视为坏值剔除" }
+          ]
+        }
+      ]
+    },
+    {
+      text: "🔢 2. 有效数字与仪器误差表",
+      color: "#7da8a8",
+      children: [
+        {
+          text: "有效数字核心定义",
+          children: [
+            { text: "组成：若干位可靠数字 + 1 位可疑数字（误差所在位）" },
+            { text: "决定因素：被测量大小 + 仪器误差（单位换算不改变位数！）" },
+            { text: "“0”规则：前 0 无效，中间和末尾 0 有效（如 0.050 为 2 位）" },
+            { text: "误差 & 不确定度有效数字：通常只取 1 位（首位 1、2 可取 2 位）" }
+          ]
+        },
+        {
+          text: "常见仪器误差与估读误差（必背！）",
+          children: [
+            { text: "不可估读（Δ估 = 0）：游标卡尺(50分度0.02mm / 20分度0.05mm)、数显电子秤/秒表、分光计" },
+            { text: "电阻箱：Δ仪 = 读数 × 级别%，Δ估 = 0" },
+            { text: "指针电表：Δ仪 = 量程 × 级别%（按量程不按读数！），Δ估 = 分度/5" },
+            { text: "塑料米尺/可估读仪器：Δ仪 = 最小分度/2（0.5mm），Δ估 = 最小分度/5（0.2mm）" },
+            { text: "钢直尺：Δ仪 = 0.15mm（国标），Δ估 = 分度/5；螺旋测微计估读至 0.001mm" },
+            { text: "钢卷尺：Δ仪 = (0.2L + 0.3)mm（L 以 m 为单位，与测量值有关），Δ估 = 分度/5" }
+          ]
+        },
+        {
+          text: "有效数字运算规则",
+          children: [
+            { text: "加减法：与可疑位最靠前（小数位最少）的对齐（警惕相近数相减丢位！）" },
+            { text: "乘除/乘方/开方：与有效数字位数最少的保持一致" },
+            { text: "对数 lg x：小数部分（尾数）位数 = 真数 x 有效位数（lg 10.00 = 2.0000）" },
+            { text: "自然数（如 2πR 中的 2）无穷位；无理常数 π、g 至少比最少位数多取 1 位" }
+          ]
+        }
+      ]
+    },
+    {
+      text: "📐 3. 不确定度总框架与传递公式",
+      color: "#9d8cc4",
+      children: [
+        {
+          text: "物理意义",
+          children: [
+            { text: "N = (N̄ ± σ) 单位，P = 0.683：真值落在 (N̄−σ, N̄+σ) 内概率为 68.3%" }
+          ]
+        },
+        {
+          text: "直接测量不确定度 σ直 = √(uA² + uB²)",
+          children: [
+            { text: "A 类（统计）：uA = √[ Σ(Ni − N̄)² / n(n−1) ]（单次测量无 A 类！n 越大越小）" },
+            { text: "B 类（非统计，均匀分布 ÷√3）：uB = √[ (Δ仪/√3)² + (Δ估/√3)² ]" },
+            { text: "若无估读误差（游标卡尺/数显）：uB = Δ仪 / √3" }
+          ]
+        },
+        {
+          text: "间接测量传递公式（必背表！）",
+          children: [
+            { text: "加减型（求偏导）：σ = √[ (∂f/∂x)²σx² + (∂f/∂y)²σy² + … ]" },
+            { text: "乘除幂次型（大题 90% 用）：N = A^p B^q / C^r ⇒ σ/N = √[ (p·σA/A)² + (q·σB/B)² + (r·σC/C)² ]" },
+            { text: "线性常数：N = kA ⇒ σN = |k|σA（例：100 周期求单周期 T，uB 缩小 100 倍）" },
+            { text: "三角函数：N = sin A ⇒ σN = |cos A|σA（⚠️ 角度必须用弧度 rad！）" }
+          ]
+        },
+        {
+          text: "结果表达式 5 大禁区（错一项 0 分）",
+          children: [
+            { text: "① 不确定度必须 1–2 位；② 测量值末位与不确定度末位严格对齐" },
+            { text: "③ 必须加括号 + 写单位；④ 科学计数法指数提取到括号外统一；⑤ 中间必须用 ±" }
+          ]
+        }
+      ]
+    },
+    {
+      text: "🔥 4. 20分不确定度大题 8 步模板",
+      color: "#c48787",
+      children: [
+        { text: "Step 1–2：求直接量平均值 x̄（带单位）→ 求间接量最佳值 V / ρ（注意单位换算）" },
+        { text: "Step 3–5：算 uA → 算 uB（先判断有无估读误差！）→ 合成 σ直 = √(uA²+uB²)" },
+        { text: "Step 6–8：相对不确定度 σ间/N → 绝对不确定度 σ间 = (σ间/N)·N → 规范表达式" },
+        { text: "🚨 阅卷减分红线：每步写全「公式 = 数据代入 = 结果 + 单位」；只写结果 0 分！" }
+      ]
+    },
+    {
+      text: "📈 5. 最小二乘法与逐差法",
+      color: "#c49e7d",
+      children: [
+        {
+          text: "最小二乘法（y = a + bx，考试给公式）",
+          children: [
+            { text: "原理：使残差平方和 Σ(yi − a − bxi)² 取最小（最准确的数据处理方法）" },
+            { text: "计算前先写对应关系：如 RT = R0 + kT 对应 x↔T, y↔RT, a↔R0, b↔k" },
+            { text: "⚠️ 中间 4 项（x̄, ȳ, xȳ, x²̄）有效数字规则失效！必须保留 5–6 位以上且写单位" },
+            { text: "最终修约：截距 a 末位与 y 对齐；斜率 b 位数与首尾 Δy/Δx 相同（带 y/x 单位！）" }
+          ]
+        },
+        {
+          text: "逐差法（粗略近似，充分利用数据）",
+          children: [
+            { text: "3 大使用条件：① 线性关系 ② 自变量等间隔变化 ③ 测量偶数次" },
+            { text: "作用：验证线性关系、直线拟合求平均增量/斜率（如杨氏模量、声速测量）" }
+          ]
+        }
+      ]
+    },
+    {
+      text: "✏️ 6. 作图 6 要素与实验简述",
+      color: "#8daa8d",
+      children: [
+        {
+          text: "作图 6 要素（缺 1 扣 1 分！）",
+          children: [
+            { text: "① 图名（上方居中） ② 横纵坐标物理量名称/代号 ③ 物理单位（绝不漏写）" },
+            { text: "④ 合理标度：只选 1/2/5（不选 3/6/7），最小格=可靠数字末位，原点不必 (0,0)" },
+            { text: "⑤ 规范描点：一条线用 ×（绝不用 .）；两条线用 × 加 △/□ 等非点符号" },
+            { text: "⑥ 规范连线：平滑曲线不必过每点（点均匀分布两侧）；校正曲线必须直线连成折线图" }
+          ]
+        },
+        {
+          text: "实验简述题万能框架（4–5 分稳拿）",
+          children: [
+            { text: "常用数据处理方法：列表法 · 作图法 · 逐差法 · 最小二乘法 · 平均值与不确定度评定法" },
+            { text: "4 个实验 + 1 个详解：写清「实验目的 → 核心仪器与特色方法 → 误差控制与数据处理」" }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+let scale = 0.88, tx = 20, ty = 20;
+let isDragging = false, startX = 0, startY = 0;
+
+function assignColors(node, inheritedColor) {
+  node._color = node.color || inheritedColor || "#7a98b8";
+  if (node.children) node.children.forEach(c => assignColors(c, node._color));
+}
+assignColors(MINDMAP_DATA, "#7da8a8");
+
+function buildNodeEl(node, depth = 0) {
+  const row = document.createElement("div");
+  row.className = "mm-node-row";
+
+  const box = document.createElement("div");
+  box.className = `mm-box depth-${depth}` + (node.children && node.children.length ? " clickable" : "");
+  if (depth === 1) box.style.borderLeftColor = node._color;
+  if (depth >= 1) box.style.borderColor = depth === 1 ? node._color : "";
+  box.dataset.text = node.text;
+
+  const span = document.createElement("span");
+  span.textContent = node.text;
+  box.appendChild(span);
+
+  let childrenEl = null;
+  let toggleEl = null;
+  if (node.children && node.children.length) {
+    toggleEl = document.createElement("span");
+    toggleEl.className = "mm-toggle";
+    toggleEl.textContent = "−";
+    box.appendChild(toggleEl);
+
+    childrenEl = document.createElement("div");
+    childrenEl.className = "mm-children";
+    node.children.forEach(ch => childrenEl.appendChild(buildNodeEl(ch, depth + 1)));
+
+    box.addEventListener("click", e => {
+      e.stopPropagation();
+      const collapsed = childrenEl.classList.toggle("collapsed");
+      toggleEl.textContent = collapsed ? `+${node.children.length}` : "−";
+      requestAnimationFrame(drawWires);
+    });
+  }
+
+  row.appendChild(box);
+  if (childrenEl) row.appendChild(childrenEl);
+  row._box = box;
+  row._childrenEl = childrenEl;
+  row._color = node._color;
+  return row;
+}
+
+function renderTree() {
+  const root = document.getElementById("treeRoot");
+  root.innerHTML = "";
+  root.appendChild(buildNodeEl(MINDMAP_DATA, 0));
+  requestAnimationFrame(() => {
+    drawWires();
+    fitView();
+  });
+}
+
+function drawWires() {
+  const svg = document.getElementById("wires");
+  const vp = document.getElementById("viewport");
+  const vpRect = vp.getBoundingClientRect();
+  svg.innerHTML = "";
+
+  const rows = vp.querySelectorAll(".mm-node-row");
+  rows.forEach(row => {
+    const chWrap = row._childrenEl;
+    if (!chWrap || chWrap.classList.contains("collapsed")) return;
+    const pRect = row._box.getBoundingClientRect();
+    const x1 = (pRect.right - vpRect.left) / scale;
+    const y1 = (pRect.top + pRect.height / 2 - vpRect.top) / scale;
+
+    Array.from(chWrap.children).forEach(childRow => {
+      const cRect = childRow._box.getBoundingClientRect();
+      const x2 = (cRect.left - vpRect.left) / scale;
+      const y2 = (cRect.top + cRect.height / 2 - vpRect.top) / scale;
+      const mx = (x1 + x2) / 2;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", childRow._color || "#7a98b8");
+      path.setAttribute("stroke-opacity", "0.58");
+      path.setAttribute("stroke-width", "1.8");
+      svg.appendChild(path);
+    });
+  });
+}
+
+function applyTransform() {
+  document.getElementById("viewport").style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  document.getElementById("zoomLabel").textContent = `${Math.round(scale * 100)}%`;
+}
+
+function zoomBy(delta) {
+  scale = Math.max(0.3, Math.min(2.2, scale + delta));
+  applyTransform();
+}
+
+function fitView() {
+  const stage = document.getElementById("stage");
+  const root = document.getElementById("treeRoot");
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  const rw = root.scrollWidth || 1000, rh = root.scrollHeight || 700;
+  scale = Math.max(0.35, Math.min(1.0, Math.min((sw - 24) / rw, (sh - 24) / rh)));
+  tx = Math.max(10, (sw - rw * scale) / 2);
+  ty = Math.max(10, (sh - rh * scale) / 2);
+  applyTransform();
+  requestAnimationFrame(drawWires);
+}
+
+function expandAll() {
+  document.querySelectorAll(".mm-children").forEach(el => el.classList.remove("collapsed"));
+  document.querySelectorAll(".mm-toggle").forEach(el => el.textContent = "−");
+  requestAnimationFrame(() => { drawWires(); fitView(); });
+}
+
+function collapseToL1() {
+  document.querySelectorAll(".mm-node-row").forEach(row => {
+    const ch = row._childrenEl;
+    if (!ch) return;
+    const isRoot = row._box.classList.contains("depth-0");
+    const tgl = row._box.querySelector(".mm-toggle");
+    if (isRoot) {
+      ch.classList.remove("collapsed");
+      if (tgl) tgl.textContent = "−";
+    } else {
+      ch.classList.add("collapsed");
+      if (tgl) tgl.textContent = `+${ch.children.length}`;
+    }
+  });
+  requestAnimationFrame(() => { drawWires(); fitView(); });
+}
+
+function applySearch() {
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+  const boxes = document.querySelectorAll(".mm-box");
+  if (!kw) {
+    boxes.forEach(b => b.classList.remove("match", "dim"));
+    return;
+  }
+  expandAll();
+  boxes.forEach(b => {
+    const hit = (b.dataset.text || "").toLowerCase().includes(kw);
+    b.classList.toggle("match", hit);
+    b.classList.toggle("dim", !hit);
+  });
+}
+
+// Pan & wheel zoom
+const stage = document.getElementById("stage");
+stage.addEventListener("mousedown", e => {
+  if (e.target.closest(".mm-box")) return;
+  isDragging = true;
+  startX = e.clientX - tx;
+  startY = e.clientY - ty;
+  stage.classList.add("dragging");
+});
+window.addEventListener("mousemove", e => {
+  if (!isDragging) return;
+  tx = e.clientX - startX;
+  ty = e.clientY - startY;
+  applyTransform();
+});
+window.addEventListener("mouseup", () => {
+  isDragging = false;
+  stage.classList.remove("dragging");
+});
+stage.addEventListener("wheel", e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const rect = stage.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const newScale = Math.max(0.3, Math.min(2.2, scale * factor));
+  tx = mx - (mx - tx) * (newScale / scale);
+  ty = my - (my - ty) * (newScale / scale);
+  scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+window.addEventListener("resize", () => requestAnimationFrame(drawWires));
+renderTree();
+</script>
+</body>
+</html>

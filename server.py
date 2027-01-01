@@ -18,6 +18,7 @@ os.makedirs(NOTES_DIR, exist_ok=True)
 
 NOTE_CATALOG = [
     {"file": "大学物理实验理论一天速通复习计划.md", "title": "📅 1天速通复习计划 & 阅卷红线"},
+    {"file": "__mindmap__", "title": "🧠 知识体系总览交互思维导图"},
     {"file": "01-测量误差与有效数字速查.md", "title": "📏 01 · 测量误差、仪器误差表与有效数字"},
     {"file": "02-不确定度框架与传递公式.md", "title": "📐 02 · 不确定度框架、传递表与大题模板"},
     {"file": "03-最小二乘法与作图规范红线.md", "title": "📈 03 · 最小二乘法、逐差法与作图 6 要素"},
@@ -63,6 +64,9 @@ class PhysicsExpStudyHubHandler(BaseHTTPRequestHandler):
 
         if path in ("/", "/index.html"):
             return self._send_file(os.path.join(HUB_DIR, "index.html"))
+
+        if path == "/mindmap.html":
+            return self._send_file(os.path.join(HUB_DIR, "mindmap.html"))
 
         if path == "/data/questions.json":
             return self._send_file(os.path.join(HUB_DIR, "data", "questions.json"))
